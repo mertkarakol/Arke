@@ -1,0 +1,70 @@
+name: Fork Build Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - my-patches
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/fork-build-windows.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build patched arke.exe (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout my-patches
+        uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify fork patches
+        run: python scripts/verify-fork-patches.py
+
+      - name: Run i18n check
+        run: cargo xtask i18n check
+
+      - name: Run menu access key tests
+        run: cargo test -p arke-app access_tests
+
+      - name: Build release arke.exe
+        run: cargo build --release -p arke-app
+
+      - name: Package portable binary and in-place updater
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target\release\arke.exe dist\arke.exe
+          $hash = (Get-FileHash dist\arke.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  arke.exe" | Set-Content -Path dist\arke.exe.sha256 -Encoding ASCII
+          Copy-Item scripts\update-local.ps1 dist\update-local.ps1
+
+          echo "### Build ready: \`arke.exe\`" >> $env:GITHUB_STEP_SUMMARY
+          echo "- Commit: \`${{ github.sha }}\`" >> $env:GITHUB_STEP_SUMMARY
+          echo "- SHA-256: \`$hash\`" >> $env:GITHUB_STEP_SUMMARY
+          echo "- Download the \`arke-windows-x64\` artifact and run \`update-local.ps1\` to update in place without losing settings." >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload arke-windows-x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arke-windows-x64
+          path: dist/
+          retention-days: 30
