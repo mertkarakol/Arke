@@ -2434,7 +2434,7 @@ access.open_tab:
   it: H
   pl: R
   uk: Й
-  tr: "Y"
+  tr: "N"
 access.new:
   en: "W"
   zh-TW: "W"
@@ -2468,7 +2468,7 @@ access.new_folder:
   it: "N"
   pl: "Y"
   uk: Н
-  tr: "K"
+  tr: "Y"
 access.new_sub_folder:
   en: "F"
   zh-TW: "F"
@@ -2570,7 +2570,7 @@ access.search_folder:
   it: C
   pl: S
   uk: Ц
-  tr: "A"
+  tr: "B"
 access.fav_add:
   en: "Q"
   zh-TW: "Q"
@@ -2726,7 +2726,7 @@ access.set_bg:
   it: I
   pl: S
   uk: Ф
-  tr: "R"
+  tr: "P"
 access.import:
   en: "S"
   zh-TW: "S"
@@ -2743,7 +2743,7 @@ access.import:
   it: I
   pl: "N"
   uk: Н
-  tr: "A"
+  tr: "Y"
 access.compress:
   en: "P"
   zh-TW: "P"
@@ -2760,7 +2760,7 @@ access.compress:
   it: M
   pl: K
   uk: О
-  tr: "S"
+  tr: "L"
 access.move_new:
   en: "F"
   zh-TW: "F"
@@ -2777,7 +2777,7 @@ access.move_new:
   it: V
   pl: P
   uk: Ї
-  tr: "T"
+  tr: "I"
 access.new_window:
   en: "E"
   zh-TW: "E"
@@ -2862,7 +2862,7 @@ access.file_location:
   it: I
   pl: T
   uk: Ф
-  tr: "K"
+  tr: "Y"
 access.choose_app:
   en: "H"
   zh-TW: "H"
@@ -2879,7 +2879,7 @@ access.choose_app:
   it: C
   pl: Z
   uk: Д
-  tr: "B"
+  tr: "K"
 # "Choose another app" in a file's "Open with" submenu (#821), C as in File Explorer.
 access.choose_other:
   en: "C"
@@ -2931,7 +2931,7 @@ access.copy_path:
   it: P
   pl: C
   uk: Ш
-  tr: "Y"
+  tr: "O"
 access.copy_rel:
   en: "V"
   zh-TW: "V"
@@ -2965,7 +2965,7 @@ access.reveal:
   it: W
   pl: E
   uk: П
-  tr: "G"
+  tr: "W"
 # access.reveal on Linux, where the row names the desktop's file manager: a letter of those words
 # that no other row of the file menus has. English, German, French and Italian have none left and
 # keep File Explorer's X after the text, as "Add to favorites" keeps its Q.
@@ -3053,7 +3053,7 @@ access.free:
   it: Z
   pl: M
   uk: З
-  tr: "Y"
+  tr: "E"
 access.cut:
   en: "T"
   zh-TW: "T"
@@ -3106,7 +3106,7 @@ access.copy_item:
   it: C
   pl: P
   uk: К
-  tr: "O"
+  tr: "K"
 access.select_all:
   en: "A"
   zh-TW: "A"
@@ -3174,7 +3174,7 @@ access.paste:
   it: I
   pl: K
   uk: В
-  tr: "Y"
+  tr: "A"
 access.undo:
   en: "U"
   zh-TW: "U"
@@ -3191,7 +3191,7 @@ access.undo:
   it: A
   pl: "N"
   uk: К
-  tr: "G"
+  tr: "R"
 access.undo_op:
   en: "U"
   zh-TW: "U"
@@ -3208,7 +3208,7 @@ access.undo_op:
   it: A
   pl: "N"
   uk: А
-  tr: "G"
+  tr: "R"
 access.redo_op:
   en: "D"
   zh-TW: "D"
@@ -3225,7 +3225,7 @@ access.redo_op:
   it: R
   pl: P
   uk: И
-  tr: "Y"
+  tr: "N"
 access.refresh:
   en: "E"
   zh-TW: "E"
@@ -3242,7 +3242,7 @@ access.refresh:
   it: G
   pl: O
   uk: О
-  tr: "N"
+  tr: "E"
 access.open_explorer:
   en: "X"
   zh-TW: "X"
@@ -3328,7 +3328,7 @@ access.view_icons:
   it: I
   pl: I
   uk: З
-  tr: "B"
+  tr: "S"
 access.view_list:
   en: "L"
   zh-TW: "L"
@@ -3362,7 +3362,7 @@ access.view_columns:
   it: C
   pl: K
   uk: В
-  tr: "S"
+  tr: "T"
 access.view_photos:
   en: "P"
   zh-TW: "P"
@@ -3396,7 +3396,7 @@ access.sort_by:
   it: D
   pl: S
   uk: Н
-  tr: "R"
+  tr: "L"
 access.asc:
   en: "A"
   zh-TW: "A"
@@ -3668,7 +3668,7 @@ access.sync:
   it: S
   pl: "Y"
   uk: Х
-  tr: "E"
+  tr: "M"
 access.compare:
   en: "M"
   zh-TW: "M"
@@ -3685,7 +3685,7 @@ access.compare:
   it: F
   pl: F
   uk: Я
-  tr: "K"
+  tr: "Ö"
 access.move_list:
   en: "L"
   zh-TW: "L"
@@ -3719,7 +3719,7 @@ access.move_tiles:
   it: A
   pl: K
   uk: П
-  tr: "K"
+  tr: "U"
 access.disconnect:
   en: "D"
   zh-TW: "D"
@@ -3736,7 +3736,7 @@ access.disconnect:
   it: D
   pl: D
   uk: В
-  tr: "B"
+  tr: "A"
 access.eject:
   en: "E"
   zh-TW: "E"
@@ -3804,7 +3804,7 @@ access.search_net:
   it: I
   pl: M
   uk: Л
-  tr: "B"
+  tr: "Y"
 access.forget:
   en: "H"
   zh-TW: "H"
@@ -3821,7 +3821,7 @@ access.forget:
   it: Q
   pl: "Y"
   uk: Ц
-  tr: "L"
+  tr: "E"
 access.secure:
   en: "S"
   zh-TW: "S"
@@ -3855,7 +3855,7 @@ access.pin_tab:
   it: F
   pl: P
   uk: Т
-  tr: "S"
+  tr: "M"
 access.dup_tab:
   en: "D"
   zh-TW: "D"
@@ -3872,7 +3872,7 @@ access.dup_tab:
   it: P
   pl: D
   uk: И
-  tr: "T"
+  tr: "Y"
 access.close_tab:
   en: "C"
   zh-TW: "C"
@@ -3923,7 +3923,7 @@ access.close_all:
   it: T
   pl: W
   uk: К
-  tr: "T"
+  tr: "L"
 access.close_right:
   en: "L"
   zh-TW: "L"
@@ -3940,7 +3940,7 @@ access.close_right:
   it: S
   pl: E
   uk: В
-  tr: "S"
+  tr: "R"
 access.close_dups:
   en: "U"
   zh-TW: "U"
@@ -3957,7 +3957,7 @@ access.close_dups:
   it: D
   pl: L
   uk: Н
-  tr: "Y"
+  tr: "N"
 access.rename_tab:
   en: "M"
   zh-TW: "M"
@@ -3991,7 +3991,7 @@ access.reopen_tab:
   it: I
   pl: O
   uk: П
-  tr: "Y"
+  tr: "P"
 access.unsplit:
   en: "B"
   zh-TW: "B"
@@ -4042,7 +4042,7 @@ access.save_ws:
   it: V
   pl: J
   uk: О
-  tr: "A"
+  tr: "O"
 access.win_min:
   en: "M"
   zh-TW: "M"
