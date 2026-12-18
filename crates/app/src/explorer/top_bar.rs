@@ -217,7 +217,7 @@ fn path_min() -> gpui::Pixels {
 }
 /// The same in a split pane, half as wide with more view buttons: still "… › current folder".
 fn path_min_split() -> gpui::Pixels {
-    crate::theme::scaled_px(64.)
+    crate::theme::scaled_px(32.)
 }
 
 /// Where the title row and the part of it between its buttons were at the last layout. The
@@ -671,10 +671,12 @@ impl Explorer {
             .flex()
             .flex_none()
             .items_center()
+            .min_w_0()
+            .overflow_hidden()
             .gap(theme::s_4())
             .h(theme::h_ctx())
             .pl(theme::s_8())
-            .pr(theme::s_12())
+            .pr(theme::s_8())
             .child(up)
             .child(
                 div()
@@ -736,10 +738,12 @@ impl Explorer {
             .flex()
             .flex_none()
             .items_center()
+            .min_w_0()
+            .overflow_hidden()
             .gap(theme::s_4())
             .h(theme::h_ctx())
             .pl(theme::s_8())
-            .pr(theme::s_12())
+            .pr(theme::s_8())
             .child(up)
             .child(div().flex().flex_1().min_w(path_min()).h_full().child(path))
             .children(search.map(crate::page_filter::title_slot))

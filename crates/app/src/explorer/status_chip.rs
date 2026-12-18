@@ -172,13 +172,16 @@ impl Explorer {
                 })
                 .children(selection.map(|selection| {
                     div()
-                        .flex_none()
+                        .flex_1()
+                        .min_w_0()
                         .flex()
                         .items_center()
                         .gap(theme::s_8())
                         .child(
                             div()
                                 .debug_selector(|| "status-row-selection".to_owned())
+                                .min_w_0()
+                                .truncate()
                                 .child(selection),
                         )
                         // Selected folders with no size: worked out on a click (#991).
@@ -186,6 +189,7 @@ impl Explorer {
                             d.child(
                                 div()
                                     .id("status-row-calculate")
+                                    .flex_none()
                                     .debug_selector(|| "status-row-calculate".to_owned())
                                     .a11y(gpui::Role::Button, t!("sel.calculate_size"))
                                     .cursor_pointer()

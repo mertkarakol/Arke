@@ -1248,6 +1248,10 @@ impl Explorer {
     ) -> AnyElement {
         div()
             .flex_1()
+            .w_full()
+            .min_w_0()
+            .px(theme::s_16())
+            .overflow_hidden()
             .flex()
             .flex_col()
             .items_center()
@@ -1256,12 +1260,18 @@ impl Explorer {
             .child(icon)
             .child(
                 div()
+                    .w_full()
+                    .min_w_0()
+                    .text_center()
                     .text_size(theme::fs_15())
                     .text_color(theme::text_muted())
                     .child(title),
             )
             .children(hint.map(|h| {
                 div()
+                    .w_full()
+                    .min_w_0()
+                    .text_center()
                     .text_size(theme::fs_12())
                     .text_color(theme::text_subtle())
                     .child(h)
