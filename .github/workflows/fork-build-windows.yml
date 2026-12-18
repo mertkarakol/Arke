@@ -57,10 +57,12 @@ jobs:
           "$hash  arke.exe" | Set-Content -Path dist\arke.exe.sha256 -Encoding ASCII
           Copy-Item scripts\update-local.ps1 dist\update-local.ps1
 
-          echo "### Build ready: \`arke.exe\`" >> $env:GITHUB_STEP_SUMMARY
-          echo "- Commit: \`${{ github.sha }}\`" >> $env:GITHUB_STEP_SUMMARY
-          echo "- SHA-256: \`$hash\`" >> $env:GITHUB_STEP_SUMMARY
-          echo "- Download the \`arke-windows-x64\` artifact and run \`update-local.ps1\` to update in place without losing settings." >> $env:GITHUB_STEP_SUMMARY
+          @(
+            '### Build ready: `arke.exe`'
+            ('- Commit: `{0}`' -f '${{ github.sha }}')
+            ('- SHA-256: `{0}`' -f $hash)
+            '- Download the `arke-windows-x64` artifact and run `update-local.ps1` to update in place without losing settings.'
+          ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding UTF8
 
       - name: Upload arke-windows-x64 artifact
         uses: actions/upload-artifact@v4
