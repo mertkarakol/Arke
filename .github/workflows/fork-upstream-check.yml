@@ -42,7 +42,7 @@ jobs:
             TARGET="$INPUT_TAG"
           else
             # Pick the latest stable release tag (exclude -rc, -nightly, -alpha, -beta)
-            TARGET="$(git tag -l 'v*' | grep -Ev '-(rc|nightly|alpha|beta)' | sort -V | tail -n 1)"
+            TARGET="$(git tag -l 'v*' | grep -Ev -e '-(rc|nightly|alpha|beta)' | sort -V | tail -n 1)"
           fi
 
           if [ -z "$TARGET" ]; then
@@ -82,7 +82,7 @@ jobs:
           TARGET="${{ steps.upstream.outputs.target_tag }}"
           BASE="$(git merge-base HEAD "$TARGET" || true)"
           if [ -z "$BASE" ]; then
-            BASE="$(git tag -l 'v*' | grep -Ev '-(rc|nightly|alpha|beta)' | sort -V | tail -n 2 | head -n 1)"
+            BASE="$(git tag -l 'v*' | grep -Ev -e '-(rc|nightly|alpha|beta)' | sort -V | tail -n 2 | head -n 1)"
           fi
 
           git checkout -b "test-rebase/$TARGET"
