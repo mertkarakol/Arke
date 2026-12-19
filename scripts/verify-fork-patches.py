@@ -69,7 +69,7 @@ def main() -> int:
     # 3. .typos.toml regex contains tr
     typos_path = ROOT / ".typos.toml"
     typos_text = typos_path.read_text(encoding="utf-8")
-    if not re.search(r"extend-ignore-re\s*=\s*\[.*\btr\b.*\]", typos_text):
+    if not re.search(r"extend-ignore-re\s*=\s*\[.*?\btr\b.*?\]", typos_text, re.DOTALL):
         errors.append("MISSING PATCH: `tr` missing from extend-ignore-re in .typos.toml")
 
     # 4. Locale coverage and placeholder parity
