@@ -50,17 +50,55 @@ jobs:
 
       - name: Package portable binary and in-place updater
         shell: pwsh
+        env:
+          CODE_SIGN_PFX_BASE64: ${{ secrets.CODE_SIGN_PFX_BASE64 }}
+          CODE_SIGN_PFX_PASSWORD: ${{ secrets.CODE_SIGN_PFX_PASSWORD }}
         run: |
+          $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target\release\arke.exe dist\arke.exe
-          $hash = (Get-FileHash dist\arke.exe -Algorithm SHA256).Hash.ToLower()
-          "$hash  arke.exe" | Set-Content -Path dist\arke.exe.sha256 -Encoding ASCII
           Copy-Item scripts\update-local.ps1 dist\update-local.ps1
 
+          $signed = $false
+          if (-not [string]::IsNullOrWhiteSpace($env:CODE_SIGN_PFX_BASE64) -and -not [string]::IsNullOrWhiteSpace($env:CODE_SIGN_PFX_PASSWORD)) {
+            $pfxPath = Join-Path $env:RUNNER_TEMP "arke-codesign.pfx"
+            try {
+              [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:CODE_SIGN_PFX_BASE64.Trim()))
+              $securePass = ConvertTo-SecureString -String $env:CODE_SIGN_PFX_PASSWORD -AsPlainText -Force
+              $cert = Import-PfxCertificate -FilePath $pfxPath -CertStoreLocation "Cert:\CurrentUser\My" -Password $securePass
+
+              foreach ($target in @("dist\arke.exe", "dist\update-local.ps1")) {
+                $sig = Set-AuthenticodeSignature -FilePath $target -Certificate $cert -HashAlgorithm SHA256 -TimestampServer "http://timestamp.digicert.com"
+                if ($sig.Status -eq "NotSigned" -or $null -eq $sig.SignerCertificate) {
+                  $sig = Set-AuthenticodeSignature -FilePath $target -Certificate $cert -HashAlgorithm SHA256
+                }
+                if ($sig.SignerCertificate.Thumbprint -ne $cert.Thumbprint) {
+                  throw "Failed to sign $target (Status: $($sig.Status), Message: $($sig.StatusMessage))"
+                }
+              }
+
+              Export-Certificate -Cert $cert -FilePath "dist\arke-codesign.cer" -Type CERT | Out-Null
+              $signed = $true
+              Write-Host "Signed arke.exe and update-local.ps1 with thumbprint $($cert.Thumbprint)"
+            }
+            finally {
+              if (Test-Path $pfxPath) {
+                Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
+              }
+            }
+          } else {
+            Write-Host "CODE_SIGN_PFX_BASE64 / CODE_SIGN_PFX_PASSWORD not set; packaging unsigned build."
+          }
+
+          $hash = (Get-FileHash dist\arke.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  arke.exe" | Set-Content -Path dist\arke.exe.sha256 -Encoding ASCII
+
+          $signLabel = if ($signed) { "Signed (Authenticode SHA-256)" } else { "Unsigned (code signing secrets not configured)" }
           @(
             '### Build ready: `arke.exe`'
             ('- Commit: `{0}`' -f '${{ github.sha }}')
             ('- SHA-256: `{0}`' -f $hash)
+            ('- Signature: `{0}`' -f $signLabel)
             '- Download the `arke-windows-x64` artifact and run `update-local.ps1` to update in place without losing settings.'
           ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding UTF8
 
