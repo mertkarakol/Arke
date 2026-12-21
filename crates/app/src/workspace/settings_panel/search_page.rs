@@ -13,7 +13,7 @@ use rust_i18n::t;
 
 use super::exclude_box::exclude;
 use super::rows::{
-    card, card_min_h, choice, needs, row, row_control, row_desc, row_icon, row_text, set,
+    card, card_min_h, choice, needs, row, row_control, row_desc, row_icon, row_path_text, set,
     sub_row_with, switch, text_button, two_controls,
 };
 use super::{Page, SettingsPanel};
@@ -326,7 +326,7 @@ fn hot_row(ix: usize, entry: HotEntry, on: bool, cx: &mut Context<SettingsPanel>
         .items_center()
         .pl(theme::s_16())
         .child(check)
-        .child(div().flex_1().child(network_row(
+        .child(div().flex_1().min_w_0().child(network_row(
             ("index-hot-exclude", ix),
             Icon::Folder,
             &folder,
@@ -699,7 +699,11 @@ const LARGE_NETWORK_INDEX: usize = 1_000_000;
 fn network_search_rows(s: &crate::settings::Settings, cx: &App) -> Vec<AnyElement> {
     let global = crate::global_search::GlobalSearch::global(cx);
     let drives = crate::platform::sys::network_drive_roots();
-    let searched = s.searched_network(&drives, crate::global_search::network_target);
+    // The shares opened lately are the session's (`session_state.rs`).
+    let shares = crate::settings::SettingsStore::try_global(cx).map_or_else(Vec::new, |store| {
+        store.read(cx).state.get().net_places.clone()
+    });
+    let searched = s.searched_network(&drives, &shares, crate::global_search::network_target);
     let state_of = |root: &PathBuf| -> Option<String> {
         let g = global.as_ref()?.read(cx);
         let n = g.net.iter().find(|n| n.root == *root)?;
@@ -918,10 +922,14 @@ fn network_row(
             },
         ))
         .child(
-            row_text(title, state.map(|text| row_desc(Cow::Owned(text))))
-                .when(dimmed, |d| d.text_color(theme::text_muted())),
+            row_path_text(
+                gpui::ElementId::NamedInteger(format!("{}-path", id.0).into(), id.1 as u64),
+                title,
+                state.map(|text| row_desc(Cow::Owned(text))),
+            )
+            .when(dimmed, |d| d.text_color(theme::text_muted())),
         )
-        .child(row_control(button))
+        .child(row_control(button).flex_none())
         .when(a11y, |d| d.child(crate::a11y::end_label_scope()))
         .into_any_element()
 }

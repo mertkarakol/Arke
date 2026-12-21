@@ -1485,14 +1485,15 @@ fn tab_from_the_first_home_card_walks_on(cx: &mut TestAppContext) {
     assert!(went[1..].contains(&start), "and comes back: {went:?}");
 }
 
-/// #34: turning off "Keep running" also stops folders opening in Arke, which its row says while
-/// they do; Win+E, which does nothing then, shows as off. Turned on there, all three are on.
+/// #2233: turning off "Keep running" leaves "Open folders in Arke" and Win+E as they were, greyed
+/// and unclickable with a note of what they need, which its row says before it happens. Turned on
+/// again, both are usable, with the values they had.
 #[gpui::test]
 #[cfg_attr(
     not(windows),
     ignore = "Win+E is Windows' own; other systems don't show its switch"
 )]
-fn win_e_shows_off_while_folders_dont_open_in_arke(cx: &mut TestAppContext) {
+fn integration_switches_wait_for_keep_running_and_keep_their_values(cx: &mut TestAppContext) {
     use crate::settings::SettingsStore;
     let (_ws, cx) = window(cx);
     cx.simulate_resize(gpui::size(gpui::px(1200.), gpui::px(1400.)));
@@ -1510,6 +1511,7 @@ fn win_e_shows_off_while_folders_dont_open_in_arke(cx: &mut TestAppContext) {
     });
     cx.dispatch_action(crate::workspace::OpenSettings);
     let warning = t!("settings.keep_running_takeover");
+    let needs = t!("settings.needs_keep_running");
     let press = |cx: &mut VisualTestContext, page: &str, id: &'static str| {
         settings_category(cx, page);
         cx.run_until_parked();
@@ -1519,21 +1521,60 @@ fn win_e_shows_off_while_folders_dont_open_in_arke(cx: &mut TestAppContext) {
         cx.run_until_parked();
         said
     };
-    let win_e = |cx: &mut VisualTestContext| {
+    // The integration page's two switches: each one's value and whether it is greyed, and
+    // whether the page says what they need.
+    let integration = |cx: &mut VisualTestContext| {
         settings_category(cx, &t!("settings.page_integration"));
         cx.run_until_parked();
-        named_as(&tree(cx), "Switch", &t!("settings.win_e"))["aria"]["toggled"].clone()
+        let tree = tree(cx);
+        let state = |title: &str| {
+            let node = named_as(&tree, "Switch", title);
+            (
+                node["aria"]["toggled"].clone(),
+                node["aria"]["disabled"] == Value::Bool(true),
+            )
+        };
+        (
+            state(&t!("settings.takeover")),
+            state(&t!("settings.win_e")),
+            tree.to_string().contains(&*needs),
+        )
     };
-    assert_eq!(win_e(cx), Value::String("True".into()));
+    let on = Value::String("True".into());
+    assert_eq!(
+        integration(cx),
+        ((on.clone(), false), (on.clone(), false), false)
+    );
+
     let general = t!("settings.page_general").into_owned();
     assert!(press(cx, &general, "keep-running"), "said before it's off");
     let s = settings(cx);
-    assert!(!s.keep_running && !s.open_folders_in_arke);
-    assert_eq!(win_e(cx), Value::String("False".into()));
-    press(cx, &t!("settings.page_integration"), "win-e");
+    assert!(!s.keep_running);
+    assert!(
+        s.open_folders_in_arke && s.win_e_opens_arke,
+        "their values are not touched"
+    );
+    assert_eq!(
+        integration(cx),
+        ((on.clone(), true), (on.clone(), true), true),
+        "greyed, as chosen, with the note"
+    );
+    // Clicked, nothing changes.
+    for id in ["takeover", "win-e"] {
+        let at = cx.debug_bounds(id).expect(id).center();
+        cx.simulate_click(at, gpui::Modifiers::none());
+        cx.run_until_parked();
+    }
     let s = settings(cx);
-    assert!(s.keep_running && s.open_folders_in_arke && s.win_e_opens_arke);
-    assert_eq!(win_e(cx), Value::String("True".into()));
+    assert!(!s.keep_running && s.open_folders_in_arke && s.win_e_opens_arke);
+
+    press(cx, &general, "keep-running");
+    assert!(settings(cx).keep_running);
+    assert_eq!(
+        integration(cx),
+        ((on.clone(), false), (on, false), false),
+        "usable again, with the values they had"
+    );
 }
 
 /// The node with role `role` named `name`.
@@ -1680,6 +1721,23 @@ fn the_welcome_page_takes_the_focus_and_gives_it_back(cx: &mut TestAppContext) {
         nodes(&t).any(|n| role(n) == "Heading" && label(n) == t!("onboarding.welcome")),
         "its title is a heading"
     );
+    // The line under the title and what Get started will change are text a reader reaches, after
+    // the heading (#2188).
+    let screen = screen::Screen::read(cx);
+    let order = screen.in_order();
+    let at = |role_is: &str, text: &str| {
+        order
+            .iter()
+            .position(|n| n.role() == role_is && n.label() == text)
+    };
+    let heading = at("Heading", &t!("onboarding.welcome")).expect("the heading");
+    let lead = at("Label", &t!("welcome.lead")).expect("the line under the title is a Label");
+    assert!(heading < lead, "read after the heading");
+    assert!(
+        at("Label", &t!("welcome.will_nothing")).is_some()
+            || at("Label", &t!("welcome.will_title")).is_some(),
+        "what Get started changes is text too"
+    );
     cx.simulate_keystrokes("tab");
     assert_eq!(
         focus_desc(&tree(cx)),
@@ -1699,6 +1757,38 @@ fn the_welcome_page_takes_the_focus_and_gives_it_back(cx: &mut TestAppContext) {
         "the Settings tab is back, with the button that opened it"
     );
     assert!(focus_desc(&t).is_some(), "with the keyboard in it");
+}
+
+/// A settings row's title and the line under it are text a screen reader reaches (with the pointer
+/// on them or moving by text), and the row's switch is named after the same title and carries the
+/// line as its description (#2190).
+#[gpui::test]
+fn a_settings_rows_text_is_read_with_its_switch(cx: &mut TestAppContext) {
+    let (_ws, cx) = window(cx);
+    cx.simulate_resize(gpui::size(gpui::px(1200.), gpui::px(1400.)));
+    cx.dispatch_action(crate::workspace::OpenSettings);
+    settings_category(cx, &t!("settings.page_general"));
+    cx.run_until_parked();
+    let t = tree(cx);
+    let title = t!("settings.keep_running");
+    let switch = named_as(&t, "Switch", &title);
+    assert!(
+        nodes(&t).any(|n| role(n) == "Label" && n["aria"]["value"].as_str() == Some(&*title)),
+        "the row's title is text of its own"
+    );
+    assert!(
+        !nodes(&t).any(|n| role(n) == "Label" && label(n) == title),
+        "and doesn't take the switch's name a second time"
+    );
+    let desc = switch["aria"]["description"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    assert!(
+        desc.is_empty()
+            || nodes(&t).any(|n| role(n) == "Label" && n["aria"]["value"].as_str() == Some(&desc)),
+        "the line the switch is told is text of its own too: {desc:?}"
+    );
 }
 
 /// From the pane row, the keyboard goes to `name` (Right from the first button).
