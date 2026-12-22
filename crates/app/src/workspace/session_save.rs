@@ -227,6 +227,9 @@ impl Workspace {
     /// to settle.
     pub(super) fn remember_bounds(window: &Window, cx: &mut App) {
         let mut place = window_place(window);
+        if !crate::window_place::is_sane_place(&place) {
+            return;
+        }
         let id = window.window_handle().window_id();
         SettingsStore::global(cx).read(cx).state.change(|st| {
             place.keep_unknown_keys_of(st.window.as_ref());

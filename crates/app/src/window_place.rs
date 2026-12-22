@@ -240,6 +240,18 @@ pub(crate) fn restored_bounds(place: settings::WindowPlace, cx: &App) -> Option<
     place_on_screens(place, &screens, main)
 }
 
+/// Whether a saved window placement has finite coordinates and a real size. A closing window on
+/// Windows can report a zeroed `WINDOWPLACEMENT` (producing negative width/height after border
+/// offsets), which must not overwrite or restore as a tiny top-left window.
+pub(crate) fn is_sane_place(place: &settings::WindowPlace) -> bool {
+    place.x.is_finite()
+        && place.y.is_finite()
+        && place.width.is_finite()
+        && place.height.is_finite()
+        && place.width >= 240.
+        && place.height >= 120.
+}
+
 /// [`restored_bounds`]: the screen showing most of the window, if at least a 240×120 patch of it
 /// is still on one (so it never opens off-screen after unplugging a monitor). A maximized window
 /// whose screen is gone is maximized on the main screen (`main`) instead; a window that wasn't
@@ -249,6 +261,9 @@ fn place_on_screens(
     screens: &[(gpui::DisplayId, Bounds<gpui::Pixels>)],
     main: Option<Bounds<gpui::Pixels>>,
 ) -> Option<Restored> {
+    if !is_sane_place(&place) {
+        return None;
+    }
     let bounds = Bounds::new(
         gpui::point(px(place.x), px(place.y)),
         size(px(place.width.max(720.)), px(place.height.max(480.))),
@@ -601,5 +616,21 @@ mod tests {
             remembered_size(tiny, size(px(640.), px(400.))),
             size(px(640.), px(400.))
         );
+    }
+
+    #[test]
+    fn degenerate_saved_bounds_fall_back_to_default() {
+        let screens = [(gpui::DisplayId::new(1), screen(0., 0., 1920., 1080.))];
+        let main = Some(screen(0., 0., 1920., 1080.));
+        let zeroed = settings::WindowPlace {
+            x: 8.,
+            y: 4.,
+            width: -16.,
+            height: -8.,
+            maximized: false,
+            other: serde_json::Map::new(),
+        };
+        assert!(!is_sane_place(&zeroed));
+        assert_eq!(place_on_screens(zeroed, &screens, main), None);
     }
 }
