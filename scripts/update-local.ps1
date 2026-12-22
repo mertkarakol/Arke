@@ -50,6 +50,8 @@ if (Test-Path $targetExe) {
 }
 
 Copy-Item $newExe $targetExe -Force
+# Remove Mark of the Web (Zone.Identifier) copied from the downloaded zip so SmartScreen doesn't warn on first launch.
+Unblock-File -Path $targetExe -ErrorAction SilentlyContinue
 Write-Host "Updated successfully in place: $targetExe" -ForegroundColor Green
 Write-Host "Settings, tabs, and workspaces under %APPDATA%\Arke were left untouched."
 
