@@ -505,8 +505,16 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   `windows_10_1809_at_150_percent_resizes_by_every_edge`,
   `a_side_is_resized_by_a_frame_half_the_band_or_wider`,
   `the_frame_keeps_the_systems_resize_borders_and_replaces_the_rest`,
-  `a_screen_point_makes_a_hit_test_lparam`. Not to offer upstream until the cause on 1809 is
-  known. (#1868)
+  `a_screen_point_makes_a_hit_test_lparam`. The rest of the cause on 1809 is the next entry.
+  (#1868)
+- `src/util.rs` `frame_needs_redirection_bitmap`, `src/window.rs`: on builds before 18362 a
+  resizable window that isn't a popup is made without `WS_EX_NOREDIRECTIONBITMAP`. On Windows 10
+  1809 (17763) the frame around a window with that style gets no mouse input, though
+  `WindowFromPoint` and `WM_NCHITTEST` answer for the window: the pointer stays an arrow over the
+  left, right and bottom edges and the corners, and a press goes to the window behind. The window
+  still draws through DirectComposition, on top of a redirection bitmap nothing is drawn into.
+  Popups (menus, tooltips) keep the style: they have no frame to resize by and are transparent
+  around their corners. Test: `only_1809_needs_a_redirection_bitmap_for_its_frame`. (#1868)
 - `src/events.rs` `WM_PASTE`, `handle_paste_msg`, `paste_keystroke`: the message is delivered
   to the app as a Ctrl+V key press (carrying its own Ctrl, not the thread's key state), so the
   focused element pastes through its Ctrl+V binding: text in a text box, files in the file list.
@@ -918,6 +926,11 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   (`window close: renderer`), and `WM_DESTROY` logs the steps' times in one line. Closing Arke's
   last window froze it, in that task, with nothing in the log to say where (#1409). Tests:
   `close_steps.rs`, `a_released_renderer_neither_resizes_nor_draws`.
+- `src/window.rs` `LastPlacement` (and `calculate_window_bounds`): a window that is gone answers
+  with the placement it was last read with. A window closed from its title bar is destroyed
+  before the app hears that it is no longer the active one, and asked for its bounds then,
+  upstream answered with an empty rectangle, which Arke saved as the window's place (#1754).
+  Test: `a_destroyed_window_keeps_its_last_placement`.
 
 ## accesskit_windows 0.34.0
 
@@ -980,6 +993,11 @@ package by hand.
 
 Zed's GPUI (Apache-2.0), unchanged except for:
 
+- One copy of the picture decoders (`src/platform.rs` `decode_image`), called by gpui-pre-windows
+  `src/clipboard.rs` `convert_to_png`. That called `image::load_from_memory_with_format`, which is
+  `#[inline(always)]` and generic underneath, so gpui-pre-windows held a second WebP, JPEG, TIFF,
+  PNG and GIF decoder. It also writes its PNG with `PngEncoder` instead of `write_to`, which
+  brought in the encoder of every format. Worth offering upstream.
 - Atlas pages for images apart from glyphs (`src/platform.rs` `PlatformAtlas::remove_where` and
   `texture_bytes`, `AtlasBackend::insert`'s `is_image` and `texture_bytes`, `AtlasState`
   `remove_where` and `texture_bytes`, `HeadlessAtlasBackend`; test

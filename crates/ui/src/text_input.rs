@@ -279,6 +279,19 @@ fn edit_label(command: EditCommand) -> SharedString {
     .into()
 }
 
+/// The keys that do `command` in a text box, as its row in the edit menu shows them and as a
+/// screen reader is told them.
+const fn edit_keys(command: EditCommand) -> &'static str {
+    match command {
+        EditCommand::Undo => "Ctrl+Z",
+        EditCommand::Cut => "Ctrl+X",
+        EditCommand::Copy => "Ctrl+C",
+        EditCommand::Paste => "Ctrl+V",
+        EditCommand::Delete => "Del",
+        EditCommand::SelectAll => "Ctrl+A",
+    }
+}
+
 /// Glyph drawn for each character in a password field
 const MASK: &str = "•";
 
@@ -2418,8 +2431,27 @@ impl TextInput {
         move |builder| {
             // A field under a form label (see `a11y::label_scope`) is named by it, others by
             // their placeholder.
-            let label = crate::a11y::scope_label().unwrap_or(placeholder);
-            builder.parent_node().set_label(label.to_string());
+            let label = crate::a11y::scope_label();
+            let named = label.is_some();
+            builder
+                .parent_node()
+                .set_label(label.unwrap_or_else(|| placeholder.clone()).to_string());
+            if text.is_empty() && !placeholder.is_empty() {
+                // The placeholder shown is text in the box, as in Windows' own: read with the
+                // pointer on it (#2190), and with the box where its name says something else.
+                if named {
+                    builder
+                        .parent_node()
+                        .set_placeholder(placeholder.to_string());
+                }
+                let mut hint = gpui::accesskit::Node::new(gpui::Role::Label);
+                hint.set_value(placeholder.to_string());
+                if let Some(bounds) = builder.parent_node().bounds() {
+                    hint.set_bounds(bounds);
+                }
+                let id = builder.synthetic_node_id(1);
+                builder.push_child(id, hint);
+            }
             let mut run = gpui::accesskit::Node::new(gpui::Role::TextRun);
             run.set_character_lengths(
                 text.chars()
@@ -2553,48 +2585,14 @@ impl TextInput {
     }
 
     /// The rows of the edit menu.
-    #[expect(
-        clippy::too_many_lines,
-        reason = "one table of rows and the one way each is drawn; split up they'd scatter"
-    )]
     fn menu_panel(&self, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         let rows = [
-            (
-                EditCommand::Undo,
-                edit_label(EditCommand::Undo),
-                "Ctrl+Z",
-                Some(Icon::Undo),
-            ),
-            (
-                EditCommand::Cut,
-                edit_label(EditCommand::Cut),
-                "Ctrl+X",
-                Some(Icon::Cut),
-            ),
-            (
-                EditCommand::Copy,
-                edit_label(EditCommand::Copy),
-                "Ctrl+C",
-                Some(Icon::Copy),
-            ),
-            (
-                EditCommand::Paste,
-                edit_label(EditCommand::Paste),
-                "Ctrl+V",
-                Some(Icon::Paste),
-            ),
-            (
-                EditCommand::Delete,
-                edit_label(EditCommand::Delete),
-                "Del",
-                Some(Icon::Trash),
-            ),
-            (
-                EditCommand::SelectAll,
-                edit_label(EditCommand::SelectAll),
-                "Ctrl+A",
-                None,
-            ),
+            (EditCommand::Undo, Some(Icon::Undo)),
+            (EditCommand::Cut, Some(Icon::Cut)),
+            (EditCommand::Copy, Some(Icon::Copy)),
+            (EditCommand::Paste, Some(Icon::Paste)),
+            (EditCommand::Delete, Some(Icon::Trash)),
+            (EditCommand::SelectAll, None),
         ];
         let mut panel = div()
             .id("text-input-menu")
@@ -2610,7 +2608,8 @@ impl TextInput {
             .text_color(theme::text());
         let chosen = self.menu.as_ref().and_then(|menu| menu.highlighted);
         let owner = self.menu.as_ref().and_then(|menu| menu.popup.owner());
-        for (ix, (command, label, shortcut, glyph)) in rows.into_iter().enumerate() {
+        for (ix, (command, glyph)) in rows.into_iter().enumerate() {
+            let (label, shortcut) = (edit_label(command), edit_keys(command));
             let enabled = self.can(command);
             let highlighted = chosen == Some(ix);
             if ix == 1 || ix == 5 {
@@ -2697,17 +2696,20 @@ impl Render for TextInput {
         let menu = self.render_menu(window, cx);
         // The menu is drawn in a window of its own, and the box keeps the keys: the row chosen
         // is told here, in the box's window, as the one that has the focus, so a screen reader
-        // reads it (the row in the menu's window never is, #1842).
+        // reads it (the row in the menu's window never is, #1842). Each row is an element of its
+        // own: one that only changed its name wouldn't have its key read again.
         let chosen = crate::a11y::active()
             .then(|| self.menu.as_ref().and_then(|menu| menu.highlighted))
             .flatten()
             .map(|ix| {
+                let command = MENU_ROWS[ix];
                 gpui::StatefulInteractiveElement::a11y_focus_override(
                     div()
-                        .id("text-input-menu-focus")
+                        .id(("text-input-menu-focus", ix))
                         .absolute()
                         .size(px(1.))
-                        .a11y_menu_item(edit_label(MENU_ROWS[ix]), true, false, false),
+                        .a11y_menu_item(edit_label(command), true, false, false)
+                        .aria_keyshortcuts(edit_keys(command)),
                 )
             });
         let a11y = crate::a11y::active().then(|| self.a11y_text());
