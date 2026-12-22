@@ -75,9 +75,9 @@ jobs:
           git log --oneline "$TARGET"..HEAD | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Test-rebase my-patches onto new upstream release
+      - name: Test-merge new upstream release into my-patches
         if: steps.upstream.outputs.up_to_date == 'false'
-        id: rebase
+        id: merge
         run: |
           TARGET="${{ steps.upstream.outputs.target_tag }}"
           BASE="$(git merge-base HEAD "$TARGET" || true)"
@@ -85,14 +85,14 @@ jobs:
             BASE="$(git tag -l 'v*' | grep -Ev -e '-(rc|nightly|alpha|beta)' | sort -V | tail -n 2 | head -n 1)"
           fi
 
-          git checkout -b "test-rebase/$TARGET"
+          git checkout -b "test-merge/$TARGET"
 
           echo "### Upstream release test: \`$TARGET\` (from base \`$BASE\`)" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
 
-          if ! git rebase "$TARGET"; then
+          if ! git merge --no-commit --no-ff "$TARGET"; then
             echo "#### CONFLICT DETECTED" >> "$GITHUB_STEP_SUMMARY"
-            echo "Rebasing \`my-patches\` onto \`$TARGET\` stopped with conflicts in:" >> "$GITHUB_STEP_SUMMARY"
+            echo "Merging \`$TARGET\` into \`my-patches\` stopped with conflicts in:" >> "$GITHUB_STEP_SUMMARY"
             echo '```text' >> "$GITHUB_STEP_SUMMARY"
             git diff --name-only --diff-filter=U | tee -a "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
@@ -102,13 +102,13 @@ jobs:
             echo "git fetch upstream --tags" >> "$GITHUB_STEP_SUMMARY"
             echo "git branch backup/pre-$TARGET my-patches" >> "$GITHUB_STEP_SUMMARY"
             echo "git checkout my-patches" >> "$GITHUB_STEP_SUMMARY"
-            echo "git rebase $TARGET" >> "$GITHUB_STEP_SUMMARY"
+            echo "git merge $TARGET" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
-            git rebase --abort || true
+            git merge --abort || true
             exit 1
           fi
 
-          echo "Rebase succeeded with **0 conflicts**!" >> "$GITHUB_STEP_SUMMARY"
+          echo "Merge succeeded with **0 conflicts**!" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "#### Patch integrity verification:" >> "$GITHUB_STEP_SUMMARY"
           echo '```text' >> "$GITHUB_STEP_SUMMARY"
@@ -124,5 +124,5 @@ jobs:
           echo '```bash' >> "$GITHUB_STEP_SUMMARY"
           echo "git fetch upstream --tags" >> "$GITHUB_STEP_SUMMARY"
           echo "git branch backup/pre-$TARGET my-patches" >> "$GITHUB_STEP_SUMMARY"
-          echo "git checkout my-patches && git rebase $TARGET" >> "$GITHUB_STEP_SUMMARY"
+          echo "git checkout my-patches && git merge $TARGET" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
