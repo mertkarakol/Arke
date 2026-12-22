@@ -107,7 +107,7 @@ pub(crate) fn short_time_text(
     }
 }
 
-/// The month and day of a Windows short date pattern, without the year: `dd.MM.` of `dd.MM.yyyy`,
+/// The month and day of a Windows short date pattern, without the year: `dd.MM` of `dd.MM.yyyy`,
 /// `MM-dd` of `yyyy-MM-dd`. `None` when the pattern has no day or month number or name, or has
 /// the year between them.
 #[cfg(any(windows, test))]
@@ -136,12 +136,9 @@ pub(crate) fn month_day_pattern(pattern: &str) -> Option<&str> {
         }
     }
     let (day, month) = (day?, month?);
-    let (start, mut end) = (day.start.min(month.start), day.end.max(month.end));
+    let (start, end) = (day.start.min(month.start), day.end.max(month.end));
     if years.iter().any(|year| (start..end).contains(year)) {
         return None;
-    }
-    if pattern[end..].starts_with('.') {
-        end += 1;
     }
     Some(&pattern[start..end])
 }
@@ -163,12 +160,12 @@ mod short_time_tests {
     #[test]
     fn a_short_date_pattern_loses_its_year() {
         for (pattern, want) in [
-            ("dd.MM.yyyy", Some("dd.MM.")),
-            ("d. M. yyyy", Some("d. M.")),
+            ("dd.MM.yyyy", Some("dd.MM")),
+            ("d. M. yyyy", Some("d. M")),
             ("M/d/yyyy", Some("M/d")),
             ("dd/MM/yyyy", Some("dd/MM")),
             ("yyyy-MM-dd", Some("MM-dd")),
-            ("yyyy. MM. dd.", Some("MM. dd.")),
+            ("yyyy. MM. dd.", Some("MM. dd")),
             ("ddd dd-MMM-yy", Some("dd-MMM")),
             ("d 'de' MMMM 'de' yyyy", Some("d 'de' MMMM")),
             ("dd/yyyy/MM", None),
