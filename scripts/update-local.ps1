@@ -56,5 +56,5 @@ Write-Host "Updated successfully in place: $targetExe" -ForegroundColor Green
 Write-Host "Settings, tabs, and workspaces under %APPDATA%\Arke were left untouched."
 
 if ($Relaunch) {
-    Start-Process -FilePath $targetExe
+    Start-Process -FilePath $targetExe -WorkingDirectory $InstallDir
 }
