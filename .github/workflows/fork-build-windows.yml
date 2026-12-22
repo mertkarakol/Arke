@@ -107,4 +107,4 @@ jobs:
         with:
           name: arke-windows-x64
           path: dist/
-          retention-days: 30
+          retention-days: 7
