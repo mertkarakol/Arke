@@ -1,13 +1,19 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! The status row (#528): the folder's item count and, with a selection, how many are selected
 //! and their size, in a thin row along the bottom of each pane's paper, like File Explorer's
 //! status bar. It used to be in the pane row, where it took room from the path bar.
 //!
 //! - A row of its own under the list (and the preview pane beside it), so it never covers a row:
 //!   the list ends above it. Each pane of a split tab has its own; it doesn't reach the sidebar.
-//! - Quiet: small subtle text on the paper itself, starting where the Name column does, nothing
-//!   on the right. Only spacing sets it off from the list: a hairline sat right under the list's
-//!   sideways scrollbar and looked cramped, in a split pane most of all. It has no background, so
-//!   the paper's rounded bottom corners stay as they are.
+//! - Quiet: small subtle text on the paper itself, starting where the Name column does; on the
+//!   right only what the mouse rests on (`hover_info.rs`, #865) and the tags' corner
+//!   (`tagging/list.rs`, #312), which a right click on the row turns off. Only spacing sets it off
+//!   from the list: a hairline sat right under the list's sideways scrollbar and looked cramped,
+//!   in a split pane most of all. It has no background, so the paper's rounded bottom corners stay
+//!   as they are.
 //! - The size is what the selection's totals already know (`selection_totals.rs`): files, and
 //!   folders once their size has been computed; nothing is computed for it. Where the list
 //!   doesn't work out folder sizes, it says how many selected folders that leaves out, with
@@ -19,7 +25,9 @@
 //!   the counts then, in a status line of no size.
 
 use arke_core::format::{format_count, format_size};
-use gpui::{AnyElement, App, ClickEvent, Context, div, prelude::*};
+use gpui::{
+    AnyElement, App, ClickEvent, Context, MouseButton, MouseDownEvent, Window, div, prelude::*,
+};
 use rust_i18n::t;
 
 use super::Explorer;
@@ -104,7 +112,12 @@ impl Explorer {
     /// setting is on and a list is shown, also while it has nothing to say yet, so the list
     /// doesn't change height as a folder loads. With the setting off, only a status line for
     /// screen readers.
-    pub(super) fn render_status_row(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    #[expect(clippy::too_many_lines, reason = "the row's parts, from left to right")]
+    pub(super) fn render_status_row(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
         let texts = self.status_texts(cx);
         let spoken = crate::a11y::active()
             .then(|| {
@@ -128,6 +141,7 @@ impl Explorer {
             return None;
         }
         let (info, selection) = texts.unwrap_or_default();
+        let corner = self.render_tag_corner(window, cx);
         // A click on the count shows or hides the folder's size; the tooltip says so.
         let toggle = self.status_total_available().then(|| {
             (
@@ -151,16 +165,31 @@ impl Explorer {
                 .gap(theme::s_16())
                 // Where the Name column starts (the list's inset and the row's padding).
                 .pl(theme::list_inset() + super::layout::row_pad_l())
-                .pr(theme::s_16())
+                .pr(if corner.is_some() {
+                    theme::s_8()
+                } else {
+                    theme::s_16()
+                })
                 .overflow_hidden()
                 .text_size(theme::fs_12())
                 .text_color(theme::text_subtle())
+                .on_mouse_down(
+                    MouseButton::Right,
+                    cx.listener(|this, event: &MouseDownEvent, window, cx| {
+                        cx.stop_propagation();
+                        this.open_status_menu(event.position, window, cx);
+                        // Else the list takes the keyboard from the menu.
+                        window.prevent_default();
+                    }),
+                )
                 .when(!info.is_empty(), |d| {
                     d.child(
                         div()
                             .id("status-row-count")
                             .debug_selector(|| "status-row-info".to_owned())
-                            .min_w_0()
+                            // The selection's details give way first: "8 items" is short, and
+                            // cut to "8 …" it says nothing.
+                            .flex_shrink_0()
                             .truncate()
                             .when_some(toggle, |d, (on_click, hint)| {
                                 d.cursor_pointer()
@@ -171,8 +200,8 @@ impl Explorer {
                     )
                 })
                 .children(selection.map(|selection| {
+                    // In a narrow pane it is cut short, not the tags' corner pushed out.
                     div()
-                        .flex_1()
                         .min_w_0()
                         .flex()
                         .items_center()
@@ -203,8 +232,23 @@ impl Explorer {
                             )
                         })
                 }))
+                .children(self.render_hover_info())
+                .children(corner)
                 .into_any_element(),
         )
+    }
+
+    /// What the mouse rests on (`hover_info.rs`), in the room the row has left.
+    fn render_hover_info(&self) -> Option<gpui::Div> {
+        self.hover_info_text().map(|text| {
+            div()
+                .debug_selector(|| "status-row-hover".to_owned())
+                .flex_1()
+                .min_w_0()
+                .truncate()
+                .text_right()
+                .child(text)
+        })
     }
 
     /// Whether the row offers to work out the selected folders' size (`asked_sizes.rs`).

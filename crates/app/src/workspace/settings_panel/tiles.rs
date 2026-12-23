@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! The picture tiles of the theme choice, the accent's round swatches, and the radio group they
 //! sit in; the setup guide draws the same theme tiles (`welcome.rs`).
 
@@ -9,6 +13,7 @@ use rust_i18n::t;
 
 use super::rows::set;
 use crate::a11y::A11yExt as _;
+use crate::components::{SWATCH_RING, swatch_dot, swatch_ring};
 use crate::keynav::KeyStop as _;
 use crate::settings::{DarkShade, Settings, ThemeMode};
 use crate::theme;
@@ -40,9 +45,9 @@ impl TileLook {
         }
     }
 
-    /// The light or dark theme, whatever the current one is.
-    fn mode(dark: bool, gray: bool) -> Self {
-        let look = theme::mode_preview(dark, gray);
+    /// The light theme (`None`) or a dark one, whatever the current one is.
+    fn mode(dark: Option<DarkShade>) -> Self {
+        let look = theme::mode_preview(dark.map(crate::workspace::look::dark_style));
         Self {
             frame: look.frame,
             paper: look.paper,
@@ -256,7 +261,7 @@ pub(in crate::workspace) fn tile_with(
         .child(div().h(px(height)).flex().overflow_hidden().child(preview))
         .child(
             div()
-                .h(crate::theme::scaled_px(26.))
+                .h(theme::h_ctl_sm())
                 .px(theme::s_6())
                 .flex()
                 .items_center()
@@ -318,8 +323,7 @@ fn themes(
     (width, height): (f32, f32),
     shades: bool,
 ) -> AnyElement {
-    let gray = s.dark_shade == DarkShade::Gray;
-    let window = |dark: bool, gray: bool| mini_window(TileLook::mode(dark, gray), width);
+    let window = |dark: Option<DarkShade>| mini_window(TileLook::mode(dark), width);
     // The dark half shows the right side of the same window, so the two halves line up.
     let half = width / 2.;
     let system = div()
@@ -329,7 +333,7 @@ fn themes(
                 .w(px(half))
                 .h_full()
                 .overflow_hidden()
-                .child(window(false, false)),
+                .child(window(None)),
         )
         .child(
             div()
@@ -343,7 +347,7 @@ fn themes(
                         .top_0()
                         .bottom_0()
                         .left(px(-half))
-                        .child(window(true, gray)),
+                        .child(window(Some(s.dark_shade))),
                 ),
         )
         .into_any_element();
@@ -352,27 +356,30 @@ fn themes(
         ThemeMode::Light,
         None,
         t!("settings.theme_light"),
-        window(false, false).into_any_element(),
+        window(None).into_any_element(),
     )];
     if shades {
-        options.push((
-            ThemeMode::Dark,
-            Some(DarkShade::Black),
-            t!("settings.theme_dark"),
-            window(true, false).into_any_element(),
-        ));
-        options.push((
-            ThemeMode::Dark,
-            Some(DarkShade::Gray),
-            t!("settings.theme_gray"),
-            window(true, true).into_any_element(),
-        ));
+        // Pure black is only found in Settings; the guide, opened again later, has it in Dark's
+        // place while it is the one in use.
+        let black = if s.dark_shade == DarkShade::Pure {
+            (DarkShade::Pure, t!("settings.theme_pure_black"))
+        } else {
+            (DarkShade::Black, t!("settings.theme_dark"))
+        };
+        for (shade, label) in [black, (DarkShade::Gray, t!("settings.theme_gray"))] {
+            options.push((
+                ThemeMode::Dark,
+                Some(shade),
+                label,
+                window(Some(shade)).into_any_element(),
+            ));
+        }
     } else {
         options.push((
             ThemeMode::Dark,
             None,
             t!("settings.theme_dark"),
-            window(true, gray).into_any_element(),
+            window(Some(s.dark_shade)).into_any_element(),
         ));
     }
     options.push((ThemeMode::System, None, t!("settings.theme_system"), system));
@@ -415,25 +422,6 @@ pub(super) fn swatch_size() -> gpui::Pixels {
     theme::scaled_px(26.)
 }
 
-/// The room between a swatch and the ring of the picked one, and that ring's width.
-const SWATCH_RING: f32 = 2.;
-
-/// The ring around a picked swatch, in the text color as the swatch itself is the color: always
-/// there, clear when not `picked`, so nothing moves as the choice does.
-pub(super) fn swatch_ring(picked: bool, dot: AnyElement) -> gpui::Div {
-    div()
-        .flex_none()
-        .p(px(SWATCH_RING))
-        .rounded(theme::R_FULL)
-        .border_2()
-        .border_color(if picked {
-            theme::text()
-        } else {
-            theme::clear()
-        })
-        .child(dot)
-}
-
 /// A round swatch of a color choice (the accent's): `fill` inside a hairline, the picked one
 /// ringed. Its name is its tooltip and what a screen reader reads; while its group has the
 /// keyboard the picked one is read as focused, and by keyboard it shows a second ring outside.
@@ -445,7 +433,7 @@ pub(super) fn swatch(
     (apply, claim, ring): &Pick,
 ) -> AnyElement {
     let apply = Rc::clone(apply);
-    let dot = div()
+    let dot = swatch_dot(swatch_size(), fill)
         .id(id)
         .debug_selector(move || format!("{}-{}", id.0, id.1))
         .a11y_lazy(gpui::Role::RadioButton, || label.clone())
@@ -454,13 +442,6 @@ pub(super) fn swatch(
             *claim,
             gpui::StatefulInteractiveElement::aria_active_descendant,
         )
-        .size(swatch_size())
-        .flex_none()
-        .rounded(theme::R_FULL)
-        .border_1()
-        .border_color(theme::line_strong())
-        .bg(fill)
-        .cursor_pointer()
         .tooltip(crate::workspace::tooltip(label))
         .on_click(move |_, _, cx| {
             let apply = Rc::clone(&apply);

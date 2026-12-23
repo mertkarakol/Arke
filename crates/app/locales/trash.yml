@@ -22,6 +22,8 @@ confirm.recycle_title_trash:
   it: Spostare nel Cestino?
   pl: Przenieść do Kosza?
   uk: Перемістити до смітника?
+  sk: Presunúť do Koša?
+  cs: Přesunout do Koše?
   tr: "Çöp Kutusu'na taşınsın mı?"
 confirm.recycle_one_trash:
   en: "“%{name}” will be moved to the Trash."
@@ -39,6 +41,8 @@ confirm.recycle_one_trash:
   it: "“%{name}” verrà spostato nel Cestino."
   pl: Element „%{name}” zostanie przeniesiony do Kosza.
   uk: "«%{name}» буде переміщено до смітника."
+  sk: "„%{name}“ sa presunie do Koša."
+  cs: Položka „%{name}“ bude přesunuta do Koše.
   tr: "“%{name}” Çöp Kutusu'na taşınacak."
 confirm.recycle_many_trash:
   en: "%{count} items will be moved to the Trash."
@@ -56,6 +60,8 @@ confirm.recycle_many_trash:
   it: "%{count} elementi verranno spostati nel Cestino."
   pl: "Elementy zostaną przeniesione do Kosza (liczba: %{count})."
   uk: "До смітника буде переміщено елементів: %{count}."
+  sk: "Položky, ktoré sa presunú do Koša: %{count}."
+  cs: "Do Koše bude přesunuto položek: %{count}."
   tr: "%{count} öğe Çöp Kutusu'na taşınacak."
 confirm.recycle_ok_trash:
   en: "Move to Trash"
@@ -73,6 +79,8 @@ confirm.recycle_ok_trash:
   it: Sposta nel Cestino
   pl: Przenieś do Kosza
   uk: Перемістити до смітника
+  sk: Presunúť do Koša
+  cs: Přesunout do Koše
   tr: "Çöp Kutusu'na taşı"
 fail.no_recycle_bin_trash:
   en: "“%{name}” can't go to the Trash"
@@ -90,6 +98,8 @@ fail.no_recycle_bin_trash:
   it: "“%{name}” non può essere spostato nel Cestino"
   pl: Element „%{name}” nie może trafić do Kosza
   uk: "«%{name}» не можна перемістити до смітника"
+  sk: "„%{name}“ sa nemôže dostať do Koša"
+  cs: Položku „%{name}“ nelze přesunout do Koše
   tr: "“%{name}” Çöp Kutusu'na taşınamıyor"
 fail.too_big_for_bin_trash:
   en: "“%{name}” is too big for the Trash"
@@ -107,6 +117,8 @@ fail.too_big_for_bin_trash:
   it: "“%{name}” è troppo grande per il Cestino"
   pl: Element „%{name}” jest za duży dla Kosza
   uk: "«%{name}» завеликий для смітника"
+  sk: "„%{name}“ je pre Kôš príliš veľký"
+  cs: Položka „%{name}“ je pro Koš příliš velká
   tr: "“%{name}” Çöp Kutusu için çok büyük"
 fail.partly_deleted_trash:
   en: "“%{name}” was only partly deleted; what's left of it is still in the Trash"
@@ -124,6 +136,8 @@ fail.partly_deleted_trash:
   it: "“%{name}” è stato eliminato solo in parte: ciò che rimane è ancora nel Cestino"
   pl: Element „%{name}” został usunięty tylko częściowo; to, co z niego zostało, nadal jest w Koszu
   uk: "«%{name}» видалено лише частково; те, що лишилося, і далі в смітнику"
+  sk: "„%{name}“ sa odstránil iba čiastočne; zvyšok je stále v Koši"
+  cs: Položka „%{name}“ byla odstraněna jen částečně; zbytek je stále v Koši
   tr: "“%{name}” yalnızca kısmen silindi; kalan kısmı hâlâ Çöp Kutusu'nda"
 fail.why_no_bin_trash:
   en: can't go to the Trash
@@ -141,6 +155,8 @@ fail.why_no_bin_trash:
   it: non può essere spostato nel Cestino
   pl: nie może trafić do Kosza
   uk: не можна перемістити до смітника
+  sk: nemôže sa dostať do Koša
+  cs: nelze přesunout do Koše
   tr: "Çöp Kutusu'na taşınamıyor"
 confirm.no_bin_one_trash:
   en: "“%{name}” is on a drive without Trash, so it will be permanently deleted. This can't be undone."
@@ -158,6 +174,8 @@ confirm.no_bin_one_trash:
   it: "“%{name}” si trova su un’unità senza Cestino, quindi verrà eliminato permanentemente. L’operazione non può essere annullata."
   pl: Element „%{name}” znajduje się na dysku bez Kosza, więc zostanie usunięty na stałe. Tej operacji nie można cofnąć.
   uk: "«%{name}» на диску без смітника, тому його буде видалено безповоротно. Скасувати це неможливо."
+  sk: "„%{name}“ je na jednotke bez Koša, preto sa odstráni natrvalo. Túto akciu nie je možné vrátiť späť."
+  cs: Položka „%{name}“ je na disku bez Koše, takže bude odstraněna trvale. Tuto akci nelze vrátit zpět.
   tr: "“%{name}” Çöp Kutusu olmayan bir sürücüde bulunuyor, bu nedenle kalıcı olarak silinecek. Bu işlem geri alınamaz."
 confirm.no_bin_many_trash:
   en: "%{count} items are on a drive without Trash, so they will be permanently deleted. This can't be undone."
@@ -175,6 +193,8 @@ confirm.no_bin_many_trash:
   it: "%{count} elementi si trovano su un’unità senza Cestino, quindi verranno eliminati permanentemente. L’operazione non può essere annullata."
   pl: "Elementy znajdują się na dysku bez Kosza, więc zostaną usunięte na stałe (liczba: %{count}). Tej operacji nie można cofnąć."
   uk: "Елементи на диску без смітника буде видалено безповоротно: %{count}. Скасувати це неможливо."
+  sk: "Položky sú na jednotke bez Koša, preto sa odstránia natrvalo (počet: %{count}). Túto akciu nie je možné vrátiť späť."
+  cs: Položky (%{count}) jsou na disku bez Koše, takže budou odstraněny trvale. Tuto akci nelze vrátit zpět.
   tr: "%{count} öğe Çöp Kutusu olmayan bir sürücüde bulunuyor, bu nedenle kalıcı olarak silinecek. Bu işlem geri alınamaz."
 confirm.too_big_one_trash:
   en: "“%{name}” is too big for the Trash, so it can only be deleted permanently. This can't be undone."
@@ -192,6 +212,8 @@ confirm.too_big_one_trash:
   it: "“%{name}” è troppo grande per il Cestino, quindi può essere solo eliminato permanentemente. L’operazione non può essere annullata."
   pl: Element „%{name}” jest za duży dla Kosza, więc można go tylko usunąć na stałe. Tej operacji nie można cofnąć.
   uk: "«%{name}» завеликий для смітника, тому його можна лише видалити безповоротно. Скасувати це неможливо."
+  sk: "„%{name}“ je pre Kôš príliš veľký, preto ho možno iba odstrániť natrvalo. Túto akciu nie je možné vrátiť späť."
+  cs: Položka „%{name}“ je pro Koš příliš velká, lze ji proto odstranit pouze trvale. Tuto akci nelze vrátit zpět.
   tr: "“%{name}” Çöp Kutusu için çok büyük, bu nedenle yalnızca kalıcı olarak silinebilir. Bu işlem geri alınamaz."
 confirm.too_big_many_trash:
   en: "%{count} items are too big for the Trash, so they can only be deleted permanently. This can't be undone."
@@ -209,6 +231,8 @@ confirm.too_big_many_trash:
   it: "%{count} elementi sono troppo grandi per il Cestino, quindi possono essere solo eliminati permanentemente. L’operazione non può essere annullata."
   pl: "Elementy są za duże dla Kosza, więc można je tylko usunąć na stałe (liczba: %{count}). Tej operacji nie można cofnąć."
   uk: "Елементи, завеликі для смітника, можна лише видалити безповоротно: %{count}. Скасувати це неможливо."
+  sk: "Položky sú pre Kôš príliš veľké, preto ich možno iba odstrániť natrvalo (počet: %{count}). Túto akciu nie je možné vrátiť späť."
+  cs: Položky (%{count}) jsou pro Koš příliš velké, lze je proto odstranit pouze trvale. Tuto akci nelze vrátit zpět.
   tr: "%{count} öğe Çöp Kutusu için çok büyük, bu nedenle yalnızca kalıcı olarak silinebilir. Bu işlem geri alınamaz."
 confirm.no_bin_others_one_trash:
   en: "The other item goes to the Trash."
@@ -226,6 +250,8 @@ confirm.no_bin_others_one_trash:
   it: L’altro elemento viene spostato nel Cestino.
   pl: Drugi element trafi do Kosza.
   uk: Інший елемент буде переміщено до смітника.
+  sk: Druhá položka ide do Koša.
+  cs: Druhá položka přejde do Koše.
   tr: "Diğer öğe Çöp Kutusu'na taşınacak."
 confirm.no_bin_others_other_trash:
   en: "The other %{count} items go to the Trash."
@@ -243,6 +269,8 @@ confirm.no_bin_others_other_trash:
   it: Gli altri %{count} elementi vengono spostati nel Cestino.
   pl: "Pozostałe elementy trafią do Kosza (liczba: %{count})."
   uk: "Інші елементи буде переміщено до смітника: %{count}."
+  sk: "Ostatné položky idú do Koša (počet: %{count})."
+  cs: Ostatní položky přejdou do Koše (%{count}).
   tr: "Diğer %{count} öğe Çöp Kutusu'na taşınacak."
 confirm.bin_some_title_trash:
   en: "Some items don't fit in the Trash"
@@ -260,6 +288,8 @@ confirm.bin_some_title_trash:
   it: "Alcuni elementi non entrano nel Cestino"
   pl: "Niektóre elementy nie mieszczą się w Koszu"
   uk: "Деякі елементи не вміщаються в смітник"
+  sk: Niektoré položky sa nezmestia do Koša
+  cs: Některé položky se do Koše nevejdou
   tr: "Bazı öğeler Çöp Kutusu'na sığmıyor"
 confirm.bin_none_trash:
   en: "None of the %{count} items fit in the Trash, so they can only be deleted permanently. This can't be undone."
@@ -277,6 +307,8 @@ confirm.bin_none_trash:
   it: "Nessuno dei %{count} elementi entra nel Cestino, quindi possono essere solo eliminati permanentemente. L’operazione non può essere annullata."
   pl: "Żaden z elementów nie mieści się w Koszu (liczba: %{count}), więc można je tylko usunąć na stałe. Tej operacji nie można cofnąć."
   uk: "Жоден з елементів (%{count}) не вміщається в смітник, тому їх можна лише видалити безповоротно. Скасувати це неможливо."
+  sk: "Žiadna z položiek sa nezmestí do Koša (počet: %{count}), preto ich možno iba odstrániť natrvalo. Túto akciu nie je možné vrátiť späť."
+  cs: Žádná z položek (%{count}) se do Koše nevejde, lze je proto odstranit pouze trvale. Tuto akci nelze vrátit zpět.
   tr: "%{count} öğenin hiçbiri Çöp Kutusu'na sığmıyor, bu nedenle yalnızca kalıcı olarak silinebilirler. Bu işlem geri alınamaz."
 notice.recycled_one_trash:
   en: "Moved to Trash"
@@ -294,6 +326,8 @@ notice.recycled_one_trash:
   it: Spostato nel Cestino
   pl: Przeniesiono do Kosza
   uk: Переміщено до смітника
+  sk: Presunuté do Koša
+  cs: Přesunuto do Koše
   tr: "Çöp Kutusu'na taşındı"
 notice.recycled_other_trash:
   en: "Moved %{count} items to Trash"
@@ -311,6 +345,8 @@ notice.recycled_other_trash:
   it: "%{count} elementi spostati nel Cestino"
   pl: "Elementy przeniesione do Kosza: %{count}"
   uk: "Переміщено до смітника елементів: %{count}"
+  sk: "Položky presunuté do Koša: %{count}"
+  cs: "Položky přesunuté do Koše: %{count}"
   tr: "%{count} öğe Çöp Kutusu'na taşındı"
 op.recycle_trash:
   en: "Move to Trash"
@@ -328,6 +364,8 @@ op.recycle_trash:
   it: Sposta nel Cestino
   pl: Przenieś do Kosza
   uk: Перемістити до смітника
+  sk: Presunúť do Koša
+  cs: Přesunout do Koše
   tr: "Çöp Kutusu'na taşı"
 recycle.title_trash:
   en: "Trash"
@@ -345,6 +383,8 @@ recycle.title_trash:
   it: Cestino
   pl: Kosz
   uk: Смітник
+  sk: Kôš
+  cs: Koš
   tr: "Çöp Kutusu"
 recycle.search_placeholder_trash:
   en: "Search Trash"
@@ -362,6 +402,8 @@ recycle.search_placeholder_trash:
   it: Cerca nel Cestino
   pl: Szukaj w Koszu
   uk: Пошук у смітнику
+  sk: Hľadať v Koši
+  cs: Hledat v Koši
   tr: "Çöp Kutusu'nda ara"
 recycle.empty_trash:
   en: "The Trash is empty"
@@ -379,6 +421,8 @@ recycle.empty_trash:
   it: Il Cestino è vuoto
   pl: Kosz jest pusty
   uk: Смітник порожній
+  sk: Kôš je prázdny
+  cs: Koš je prázdný
   tr: "Çöp Kutusu boş"
 recycle.empty_bin_trash:
   en: "Empty Trash"
@@ -396,6 +440,8 @@ recycle.empty_bin_trash:
   it: Svuota il Cestino
   pl: Opróżnij Kosz
   uk: Очистити смітник
+  sk: Vyprázdniť Kôš
+  cs: Vysypat Koš
   tr: "Çöp Kutusu'nu boşalt"
 recycle.confirm_empty_title_trash:
   en: "Empty the Trash?"
@@ -413,6 +459,8 @@ recycle.confirm_empty_title_trash:
   it: Svuotare il Cestino?
   pl: Opróżnić Kosz?
   uk: Очистити смітник?
+  sk: Vyprázdniť Kôš?
+  cs: Vysypat Koš?
   tr: "Çöp Kutusu boşaltılsın mı?"
 ops.recycle_one_trash:
   en: "Move “%{name}” to Trash"
@@ -430,6 +478,8 @@ ops.recycle_one_trash:
   it: Sposta “%{name}” nel Cestino
   pl: Przenieś „%{name}” do Kosza
   uk: Перемістити «%{name}» до смітника
+  sk: Presunúť „%{name}“ do Koša
+  cs: Přesunout „%{name}“ do Koše
   tr: "“%{name}” öğesini Çöp Kutusu'na taşı"
 ops.recycle_many_trash:
   en: "Move “%{name}” and others to Trash (%{count} items)"
@@ -447,6 +497,8 @@ ops.recycle_many_trash:
   it: Sposta “%{name}” e altri nel Cestino (%{count} elementi)
   pl: "Przenieś „%{name}” i inne do Kosza (elementy: %{count})"
   uk: "Перемістити «%{name}» та інші до смітника (елементів: %{count})"
+  sk: "Presunúť „%{name}“ a ďalšie do Koša (položky: %{count})"
+  cs: "Přesunout „%{name}“ a další do Koše (položky: %{count})"
   tr: "“%{name}” ve diğerlerini Çöp Kutusu'na taşı (%{count} öğe)"
 settings.fast_recycle_trash:
   en: "Fast Trash"
@@ -464,6 +516,8 @@ settings.fast_recycle_trash:
   it: Cestino veloce
   pl: Szybki Kosz
   uk: Швидкий смітник
+  sk: Rýchly Kôš
+  cs: Rychlý Koš
   tr: "Hızlı Çöp Kutusu"
 settings.confirm_recycle_trash:
   en: "Ask before moving to the Trash"
@@ -481,6 +535,8 @@ settings.confirm_recycle_trash:
   it: Chiedi prima di spostare nel Cestino
   pl: Pytaj przed przeniesieniem do Kosza
   uk: Питати перед переміщенням до смітника
+  sk: Pýtať sa pred presunutím do Koša
+  cs: Zeptat se před přesunem do Koše
   tr: "Çöp Kutusu'na taşımadan önce sor"
 settings.recycle_pinned_trash:
   en: "Trash in favorites"
@@ -498,6 +554,8 @@ settings.recycle_pinned_trash:
   it: Cestino nei preferiti
   pl: Kosz w ulubionych
   uk: Смітник у вибраному
+  sk: Kôš v obľúbených
+  cs: Koš v oblíbených
   tr: "Sık kullanılanlarda Çöp Kutusu"
 sidebar.recycle_on_home_trash:
   en: "The Trash is on the Home page now, next to the drives."
@@ -515,4 +573,6 @@ sidebar.recycle_on_home_trash:
   it: Il Cestino ora è nella pagina Home, accanto alle unità.
   pl: Kosz jest teraz na stronie głównej, obok dysków.
   uk: Смітник тепер на Головній, поруч із дисками.
+  sk: Kôš je teraz na domovskej stránke, vedľa jednotiek.
+  cs: Koš je nyní na úvodní stránce, vedle disků.
   tr: "Çöp Kutusu artık Giriş sayfasında, sürücülerin yanında."

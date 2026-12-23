@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! GPUI tests: an item looks the same whatever view draws it. One table of items (hidden,
 //! protected, dot name, cut, shortcut, link, folder with an icon of its own, known folder, each
 //! cloud state, long name, program) goes through every view, and each draws the same marks of
@@ -154,7 +158,9 @@ fn open(cx: &mut TestAppContext) -> (Entity<Explorer>, &mut VisualTestContext) {
     fs.insert_dir(DIR, table().into_iter().map(|(entry, ..)| entry).collect());
     for (entry, ..) in table() {
         if entry.is_dir_like() {
-            fs.insert_dir(Path::new(DIR).join(&*entry.name), vec![file("in.txt", 1)]);
+            // Only a folder inside: with a file, the folder's icon would show that.
+            let inside = Entry::new("in", EntryKind::Dir, 0, None, 0);
+            fs.insert_dir(Path::new(DIR).join(&*entry.name), vec![inside]);
         }
     }
     fs.set_content(

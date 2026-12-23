@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! GPUI tests for Quick Look's wheel and zoom, its folder list, its arrow keys and its size.
 
 use super::*;
@@ -283,6 +287,38 @@ fn a_held_key_of_the_command_toggles_it_once_whichever_key_it_is(cx: &mut TestAp
     cx.run_until_parked();
     view.update(cx, |v, cx| v.select_index(1, cx));
     hold_to_toggle(cx, &view, "f3");
+}
+
+/// With Quick Look on another key, Space selects as in File Explorer: the first item, or the one
+/// the keyboard was on (#2327). In a name being typed it stays a letter.
+#[gpui::test]
+fn space_selects_once_quick_look_has_another_key(cx: &mut TestAppContext) {
+    let fs = held_keys_folder();
+    fs.add_file(Path::new(r"C:\q"), "b two.txt", 1);
+    let (ws, cx) = setup_workspace(cx, fs, r"C:\q");
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load", loaded(r"C:\q"));
+    cx.update(|_, cx| {
+        crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
+            let keys = vec!["f3".to_owned()];
+            s.update(
+                |st| drop(st.shortcuts.insert("quick_look".to_owned(), keys)),
+                cx,
+            );
+        });
+    });
+    cx.run_until_parked();
+    let selected = |cx: &mut VisualTestContext| view.update(cx, |v, _| selected_names(v));
+    assert!(selected(cx).is_empty());
+    cx.simulate_keystrokes("space");
+    assert_eq!(selected(cx), ["sub"]);
+    cx.simulate_keystrokes("down escape");
+    assert!(selected(cx).is_empty());
+    cx.simulate_keystrokes("space");
+    assert_eq!(selected(cx), ["a.txt"], "where the keyboard was");
+    assert!(!view.update(cx, |v, _| v.quick_look.open));
+    cx.simulate_keystrokes("b space t");
+    assert_eq!(selected(cx), ["b two.txt"]);
 }
 
 /// Arrow keys held in Quick Look still step through the files, one for each repeat.

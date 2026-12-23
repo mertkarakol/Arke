@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! The status row (#528): the item count and, with a selection, its count and size in a thin row
 //! along the bottom of each pane's paper, under the list, not in the pane row; one per pane,
 //! hidden by its setting, and never over a row since the list ends above it.
@@ -142,6 +146,44 @@ fn one_selected_item_adds_its_dates(cx: &mut TestAppContext) {
     assert!(
         !text.contains("Modified") && !text.contains("Created"),
         "{text}"
+    );
+}
+
+/// In a narrow pane the selection's details are cut short, not the item count: "8 …" would say
+/// nothing (seen with the window in two sides).
+#[gpui::test]
+fn a_narrow_row_cuts_the_selection_not_the_count(cx: &mut TestAppContext) {
+    let stamp = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+    let mut dated = Entry::new(
+        "a file with a rather long name.txt",
+        EntryKind::File,
+        5,
+        Some(stamp),
+        0,
+    );
+    dated.created = Some(stamp);
+    let fs = FakeFs::new();
+    fs.insert_dir(DIR, vec![dated, file("plain.txt", 7)]);
+    let (ws, cx) = setup_workspace_with(cx, fs, Arc::new(FakeShell::default()), DIR);
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load", loaded(DIR));
+    cx.simulate_resize(size(px(1200.), px(650.)));
+    settle(cx);
+    select(cx, &view, &["a file with a rather long name.txt"]);
+    let count_wide = bounds(cx, "status-row-info");
+    let selection_wide = bounds(cx, "status-row-selection");
+    cx.simulate_resize(size(px(560.), px(650.)));
+    settle(cx);
+    let count = bounds(cx, "status-row-info");
+    let selection = bounds(cx, "status-row-selection");
+    let row = bounds(cx, "status-row");
+    assert!(
+        (count.size.width - count_wide.size.width).abs() <= px(0.5),
+        "the count whole: {count:?}, wide {count_wide:?}"
+    );
+    assert!(
+        selection.size.width < selection_wide.size.width && selection.right() <= row.right(),
+        "the selection cut short: {selection:?}, wide {selection_wide:?}, row {row:?}"
     );
 }
 
@@ -516,6 +558,60 @@ fn a_click_on_the_count_shows_the_folders_size(cx: &mut TestAppContext) {
     });
     wait_until(cx, &view, "other", loaded(OTHER));
     wait_row(cx, "the other folder", |t| t == "2 items");
+}
+
+/// #865: what the mouse rests on shows at the right end of the row, below the list, once the mouse
+/// has rested; a program's version follows when it was read. It goes when the mouse does, and
+/// an item that is the whole selection doesn't say its size twice.
+#[gpui::test]
+#[cfg_attr(not(windows), ignore = "written with Windows paths")]
+fn the_row_says_what_the_mouse_rests_on(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir(DIR, vec![file("notes.txt", 12), file("tool.exe", 2048)]);
+    let (ws, cx) = setup_workspace_with(cx, fs, Arc::new(FakeShell::default()), DIR);
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load", loaded(DIR));
+    cx.simulate_resize(size(px(1200.), px(650.)));
+    settle(cx);
+    let says = |cx: &mut VisualTestContext| view.update(cx, |v, _| v.hover_info_text());
+    let rest = |cx: &mut VisualTestContext, name: &'static str| {
+        let at = bounds(cx, name).center();
+        cx.simulate_mouse_move(at, None::<MouseButton>, Modifiers::none());
+        assert_eq!(view.update(cx, |v, _| v.hover_info_text()), None, "{name}");
+        cx.executor().advance_clock(Duration::from_secs(1));
+        settle(cx);
+    };
+
+    rest(cx, "name:tool.exe");
+    wait_until(cx, &view, "the version", |v| {
+        v.hover_info_text().is_some_and(|t| t.contains("7.2.0.1"))
+    });
+    let text = says(cx).unwrap();
+    assert!(text.starts_with("tool.exe · "), "{text}");
+    assert!(text.contains(" · A tool · 7.2.0.1 · "), "{text}");
+    assert!(text.contains(&format_size(2048)), "{text}");
+    settle(cx);
+    let info = bounds(cx, "status-row-hover");
+    let row = bounds(cx, "row-1");
+    assert!(info.top() >= row.bottom(), "below the files");
+    // Not heard by a screen reader, whose place isn't the mouse's.
+    assert_eq!(status_rows(cx), ["2 items"]);
+
+    rest(cx, "name:notes.txt");
+    let text = says(cx).unwrap();
+    assert!(text.starts_with("notes.txt · ") && text.contains(&format_size(12)));
+
+    let at = bounds(cx, "name:notes.txt").center();
+    cx.simulate_click(at, Modifiers::none());
+    settle(cx);
+    let text = says(cx).unwrap();
+    assert!(!text.contains(&format_size(12)), "said already: {text}");
+
+    let below = bounds(cx, "status-row").center();
+    cx.simulate_mouse_move(below, None::<MouseButton>, Modifiers::none());
+    settle(cx);
+    assert_eq!(says(cx), None);
+    assert!(cx.debug_bounds("status-row-hover").is_none());
 }
 
 /// A folder with no subfolders has only the files' size, and nothing is walked for it.

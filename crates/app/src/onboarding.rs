@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! The welcome page's presets ("Where are you coming from?") and the folder handling choice.
 //!
 //! A preset is a list of existing Arke settings set to the defaults of another file manager, so
@@ -298,6 +302,9 @@ impl Item {
             Self::NewTab(NewTabAction::GoToFolder) => t!("settings.new_tab_box"),
             Self::NewTab(NewTabAction::Home) => t!("settings.new_tab_home"),
             Self::NewTab(NewTabAction::CurrentFolder) => t!("settings.new_tab_here"),
+            Self::NewTab(NewTabAction::Folder) | Self::Start(StartLocation::Folder) => {
+                t!("settings.chosen_folder")
+            }
             Self::Start(StartLocation::HomePage) => t!("home.title"),
             Self::Start(StartLocation::Home) => t!("settings.start_home"),
             Self::Start(StartLocation::LastFolder) => t!("settings.start_last"),
@@ -333,6 +340,7 @@ fn sort_name(by: SortBy) -> Cow<'static, str> {
         SortBy::Attributes => crate::prefs::attributes_title(),
         SortBy::Dimensions => t!("col.dimensions"),
         SortBy::Length => t!("preview.duration"),
+        SortBy::Bitrate => t!("preview.bitrate"),
     }
 }
 

@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! Tooltips: plain text below the pointer, or below a toolbar control, and hidden in a window
 //! while a sidebar menu is open there.
 
@@ -106,9 +110,10 @@ impl Render for Tooltip {
     }
 }
 
-/// The tooltip bubble itself. It fades in where it is, as quickly as a context menu (it only
-/// shows after the pointer rested, so nothing waits on it).
-fn tooltip_card(text: &SharedString) -> AnyElement {
+/// The tooltip bubble itself, which the hint of a drag draws in too (`shelf_hint.rs`). It fades in
+/// where it is, as quickly as a context menu (it only shows after the pointer rested, so nothing
+/// waits on it).
+pub(crate) fn tooltip_card(text: &SharedString) -> AnyElement {
     // Tooltips lay out at minimum size (max_w has no effect), so long text gets an explicit width to wrap.
     let long = text.chars().count() > 48;
     let card = div()

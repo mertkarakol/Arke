@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! Build info and Windows resources.
 //!
 //! - Version, channel, commit and update source come from env vars set by `cargo xtask build`;
@@ -84,6 +88,7 @@ fn pack_documents(root: &Path) {
         "CHANGELOG.md",
         "CHANGELOG.zh-TW.md",
         "CHANGELOG.zh-CN.md",
+        "LICENSE",
         "THIRD_PARTY_LICENSES.md",
     ] {
         let path = root.join(name);

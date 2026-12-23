@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! "Similar results" in search results (#396) and in the folder's own filtered list (#1364).
 //!
 //! A search lists the names that have the text as typed, in every scope. Names that only have its
@@ -432,7 +436,9 @@ impl Explorer {
     /// folder's list, for the names wanted now. What the filter has already is kept.
     fn match_names_again(&mut self, cx: &mut Context<Self>) {
         if self.search.mode {
-            if self.search.root.is_some() {
+            if self.searches_tags() {
+                self.search_tagged(super::search_select::Fresh::Changed, cx);
+            } else if self.search.root.is_some() {
                 self.search.service.set_parsed(self.search_query());
             }
             return;

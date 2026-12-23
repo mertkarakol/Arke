@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! Column view (like Finder's columns): … | parent | current folder | preview.
 //!
 //! - A column for every level of the path (#247), from the drive down to the parent folder, each
@@ -65,7 +69,7 @@ type Told = Rc<Cell<bool>>;
 
 /// Default width of the columns left of the current one
 pub(super) fn parent_w() -> gpui::Pixels {
-    crate::theme::scaled_px(240.)
+    crate::theme::width_for_text(240.)
 }
 /// Fitting measures at most this many names, the longest by character count: enough to find the
 /// widest one without shaping every name of a huge folder.
@@ -657,6 +661,28 @@ impl Explorer {
         self.side_images(&keys, cx)
     }
 
+    /// What the items `range` of a level showing `dir` are marked with.
+    fn level_marks(
+        &mut self,
+        entries: &Arc<Vec<Entry>>,
+        dir: &Path,
+        range: &Range<usize>,
+        cx: &mut Context<Self>,
+    ) -> Marks {
+        Marks {
+            shares: super::view::cells::lists_shares(Some(dir)),
+            images: self.level_images(entries, dir, range.clone(), cx),
+            targets: self.link_targets(Some(dir), entries, range.clone(), cx),
+            known: self.known_folders(Some(dir), entries, range.clone(), cx),
+            // Items cut from the level stay faded here after going into a folder beside them, as
+            // in the list.
+            cut: self.level_cut_flags(entries, dir, range.clone(), cx),
+            tags: self.tag_marks(dir, entries[range.clone()].iter(), cx),
+            // The icons are too small for an app's badge, and the cloud states aren't read here.
+            ..Marks::default()
+        }
+    }
+
     /// Rows `range` of `level`'s column.
     fn render_level_rows(
         &mut self,
@@ -680,17 +706,7 @@ impl Explorer {
         let range = range.start.min(len)..range.end.min(len);
         let dir = listing.model.path.clone();
         let marked = column.marked.clone();
-        let marks = Marks {
-            shares: super::view::cells::lists_shares(Some(&dir)),
-            images: self.level_images(&entries, &dir, range.clone(), cx),
-            targets: self.link_targets(Some(&dir), &entries, range.clone(), cx),
-            known: self.known_folders(Some(&dir), &entries, range.clone(), cx),
-            // Items cut from the level stay faded here after going into a folder beside them, as
-            // in the list.
-            cut: self.level_cut_flags(&entries, &dir, range.clone(), cx),
-            // The icons are too small for an app's badge, and the cloud states aren't read here.
-            ..Marks::default()
-        };
+        let marks = self.level_marks(&entries, &dir, &range, cx);
         let width = self.parent_column_drawn();
         let me = cx.entity();
         let start = range.start;
@@ -730,7 +746,9 @@ impl Explorer {
                 // The folder shown on the right is marked.
                 let told = Told::default();
                 self.level_row(level, ("row", ix), current, &told)
-                    .a11y_item(ix, current, false, || self.shown_name_of(entry).to_string())
+                    .a11y_item(ix, current, false, || {
+                        crate::a11y::item_label(&self.shown_name_of(entry), &decor.spoken_tags())
+                    })
                     // Its item drags like a list row's (#525).
                     .on_drag(
                         DraggedFiles::from_level(me.downgrade(), level, ix),
@@ -749,7 +767,16 @@ impl Explorer {
                         theme::icon(),
                         self.measured.ui_scale,
                     ))
-                    .child(div().flex_1().min_w_0().truncate().child(decor.name_text()))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .flex()
+                            .items_center()
+                            .gap(theme::s_6())
+                            .child(div().min_w_0().truncate().child(decor.name_text()))
+                            .children(Self::row_tags(&decor, false, cx)),
+                    )
                     .when(is_dir, |d| d.child(chevron()))
                     .when_some(shortcut, |d, place| {
                         d.drop_target(place.look(Look::Told(Rc::clone(&told))))
@@ -787,11 +814,7 @@ impl Explorer {
                 .enumerate()
                 .filter(|(ix, _)| range.contains(ix))
                 .map(|(_, place)| {
-                    let icon = if matches!(place.kind, PlaceKind::Drive { remote: true, .. }) {
-                        Icon::NetDrive
-                    } else {
-                        Icon::Drive
-                    };
+                    let icon = crate::workspace::place_icon(place.kind);
                     let current = here.is_some_and(|h| super::same_folder(&place.path, h));
                     let label = crate::place_names::place_label(&self.display.place_names, place);
                     (place.path.clone(), label.into(), icon, current)
@@ -815,7 +838,8 @@ impl Explorer {
                     .a11y_item(ix, current, false, || label.to_string())
                     .when(cut, |d| d.tooltip(crate::workspace::tooltip(tip)))
                     .text_color(theme::text())
-                    .child(crate::assets::tinted(
+                    .child(crate::assets::place_visual(
+                        &root,
                         icon,
                         theme::icon(),
                         theme::text_muted(),
@@ -1177,7 +1201,7 @@ impl Explorer {
                     room -= theme::s_12() + theme::icon();
                 }
                 if self.compare_mark(&entry.name).is_some() {
-                    room -= theme::s_12() + crate::theme::scaled_px(64.);
+                    room -= theme::s_12() + crate::theme::width_for_text(64.);
                 }
                 name_width(
                     window,

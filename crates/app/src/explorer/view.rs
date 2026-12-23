@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Koimsurai
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms under section 7 of the license: see NOTICE.
+
 //! Rendering for `Explorer`.
 //!
 //! - **Top bar** is drawn on the frame (transparent): back/forward/up, path, filter box, drag area,
@@ -35,6 +39,7 @@ pub(super) mod list;
 mod name_text;
 mod photo_scrubber;
 mod photos;
+pub(super) mod tag_marks;
 pub(super) mod toasts;
 
 pub(crate) use photo_scrubber::ScrubberState;
@@ -224,6 +229,7 @@ impl Explorer {
     /// needed (preview, parent, folder sizes).
     fn before_render(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.on_frame(window, cx);
+        self.follow_tag_drag(cx);
         // Before the columns are laid out: a zip has two of its own.
         self.sync_archive_facts();
         self.follow_localized(cx);
@@ -284,6 +290,10 @@ impl Explorer {
         self.sync_status_total();
         self.sync_asked_sizes();
         self.sync_cloud_states(window, cx);
+        self.sync_version_marks(cx);
+        self.sync_program_marks(cx);
+        self.sync_tags(window, cx);
+        self.sync_menu_tags(window, cx);
     }
 }
 
@@ -367,12 +377,13 @@ impl Render for Explorer {
                                     // The status row under the list (`status_chip.rs`, #528):
                                     // the preview pane beside it runs to the paper's bottom,
                                     // its divider and details with it.
-                                    .children(self.render_status_row(cx)),
+                                    .children(self.render_status_row(window, cx)),
                             )
                             .children(self.render_preview_appearing(window, cx)),
                     )
                     .children((self.pane.split && self.pane.active).then(active_outline))
                     .children(searching.then(search_outline))
+                    .children(self.render_carried_tag(window, cx))
                     .children(self.render_toast_stack(cx)),
             )
             .children(self.render_floating(window, cx))
@@ -413,6 +424,7 @@ impl Explorer {
             .on_action(cx.listener(Self::unless_asking(Self::focus_search)))
             .on_action(cx.listener(Self::unless_asking(Self::focus_computer_search)))
             .on_action(cx.listener(Self::unless_asking(Self::toggle_search_mode)))
+            .on_action(cx.listener(Self::unless_asking(Self::on_run_custom)))
             .on_action(cx.listener(Self::unless_asking(Self::copy_as_path)))
             .on_action(cx.listener(Self::unless_asking(Self::add_to_shelf)))
             .on_action(cx.listener(Self::unless_asking(Self::toggle_hidden)))
@@ -424,6 +436,7 @@ impl Explorer {
             .on_action(cx.listener(Self::unless_asking(Self::copy_files)))
             .on_action(cx.listener(Self::unless_asking(Self::cut_files)))
             .on_action(cx.listener(Self::unless_asking(Self::paste_files)))
+            .on_action(cx.listener(Self::unless_asking(Self::paste_shortcut)))
             .on_action(cx.listener(Self::unless_asking(Self::delete_files)))
             .on_action(cx.listener(Self::unless_asking(Self::delete_permanently)))
             .on_action(cx.listener(Self::unless_asking(Self::undo_file_op)))
@@ -439,7 +452,7 @@ impl Explorer {
                 if this.confirm_dialog.is_open() {
                     return;
                 }
-                if this.pane.split {
+                if this.pane.beside {
                     cx.emit(ExplorerEvent::FocusOtherPane);
                 } else {
                     cx.propagate();
