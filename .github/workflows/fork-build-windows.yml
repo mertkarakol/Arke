@@ -13,7 +13,7 @@ on:
       - ".github/workflows/fork-build-windows.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: fork-build-windows-${{ github.ref }}
@@ -94,17 +94,45 @@ jobs:
           "$hash  arke.exe" | Set-Content -Path dist\arke.exe.sha256 -Encoding ASCII
 
           $signLabel = if ($signed) { "Signed (Authenticode SHA-256)" } else { "Unsigned (code signing secrets not configured)" }
+          $releaseUrl = "https://github.com/${{ github.repository }}/releases/tag/latest-fork"
           @(
             '### Build ready: `arke.exe`'
             ('- Commit: `{0}`' -f '${{ github.sha }}')
             ('- SHA-256: `{0}`' -f $hash)
             ('- Signature: `{0}`' -f $signLabel)
-            '- Download the `arke-windows-x64` artifact and run `update-local.ps1` to update in place without losing settings.'
+            ('- Download `arke-windows-x64.zip` from the rolling release: {0}' -f $releaseUrl)
+            '- Extract and run `update-local.ps1` to update in place without losing settings.'
           ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding UTF8
 
-      - name: Upload arke-windows-x64 artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: arke-windows-x64
-          path: dist/
-          retention-days: 7
+      - name: Publish arke-windows-x64.zip to rolling GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $zipPath = "arke-windows-x64.zip"
+          if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+          Compress-Archive -Path "dist\*" -DestinationPath $zipPath -CompressionLevel Optimal
+
+          $hash = (Get-Content dist\arke.exe.sha256 -Raw).Trim()
+          $tag = "latest-fork"
+          $title = "Latest Fork Build (Windows x64)"
+          $notes = @(
+            "Automated Windows x64 fork build (replaces this release on every build; uses 0 MB of Actions artifact storage)."
+            ""
+            ('- Commit: `{0}`' -f '${{ github.sha }}')
+            ('- `arke.exe` SHA-256: `{0}`' -f $hash)
+            ""
+            'Extract `arke-windows-x64.zip` and run:'
+            '```powershell'
+            '.\update-local.ps1 -InstallDir "$env:LOCALAPPDATA\Arke" -Relaunch'
+            '```'
+          ) -join "`n"
+
+          gh release view $tag --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zipPath dist\arke.exe.sha256 --clobber --repo "${{ github.repository }}"
+            gh release edit $tag --title $title --notes $notes --prerelease --repo "${{ github.repository }}"
+          } else {
+            gh release create $tag $zipPath dist\arke.exe.sha256 --target "${{ github.sha }}" --title $title --notes $notes --prerelease --repo "${{ github.repository }}"
+          }
