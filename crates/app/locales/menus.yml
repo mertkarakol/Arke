@@ -4065,6 +4065,7 @@ access.tags:
   uk: "-"
   sk: "Y"
   cs: "Y"
+  tr: "-"
 access.tags_off:
   en: "T"
   zh-TW: "T"
@@ -4083,6 +4084,7 @@ access.tags_off:
   uk: "В"
   sk: V
   cs: V
+  tr: "T"
 access.tags_on:
   en: "T"
   zh-TW: "T"
@@ -4101,6 +4103,7 @@ access.tags_on:
   uk: "У"
   sk: Z
   cs: Z
+  tr: "T"
 access.shelf:
   en: "L"
   zh-TW: "L"
@@ -4409,6 +4412,7 @@ access.paste_shortcut:
   uk: Л
   sk: K
   cs: U
+  tr: "P"
 access.paste:
   en: "P"
   zh-TW: "P"
@@ -5055,6 +5059,7 @@ access.move_group:
   uk: Г
   sk: U
   cs: Ř
+  tr: "M"
 access.change_icon:
   en: "G"
   zh-TW: "G"
@@ -5073,6 +5078,7 @@ access.change_icon:
   uk: А
   sk: I
   cs: I
+  tr: "C"
 access.reset_icon:
   en: "F"
   zh-TW: "F"
@@ -5091,6 +5097,7 @@ access.reset_icon:
   uk: Н
   sk: P
   cs: V
+  tr: "R"
 access.disconnect:
   en: "D"
   zh-TW: "D"
@@ -5432,6 +5439,7 @@ access.tab_side:
   uk: Б
   sk: E
   cs: "N"
+  tr: "V"
 access.tab_beside:
   en: "S"
   zh-TW: "S"
@@ -5450,6 +5458,7 @@ access.tab_beside:
   uk: А
   sk: Z
   cs: A
+  tr: "B"
 access.tab_copy_side:
   en: "N"
   zh-TW: "N"
@@ -5468,6 +5477,7 @@ access.tab_copy_side:
   uk: Ж
   sk: A
   cs: O
+  tr: "E"
 access.close_side:
   en: "S"
   zh-TW: "S"

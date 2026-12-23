@@ -239,13 +239,14 @@ mod access_tests {
 
     /// No key for these: every letter of their words was taken by something they share a menu
     /// with.
-    const NO_KEY: [(&str, &str); 18] = [
+    const NO_KEY: [(&str, &str); 19] = [
         ("en", "tags"),
         ("de", "tags"),
         ("ru", "tags"),
         ("vi", "tags"),
         ("it", "tags"),
         ("uk", "tags"),
+        ("tr", "tags"),
         ("fr", "fav_file_remove"),
         ("es", "copy_rel"),
         ("es", "link"),
