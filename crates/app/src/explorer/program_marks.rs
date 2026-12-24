@@ -15,8 +15,8 @@
 //!   drawn, first about what it wasn't silent on.
 //! - They are asked again when the listing changes, when a program tells the shell that an item
 //!   looks different, and when the window is come back to. What was known stays until then.
-//! - Marks for Git and Subversion are not asked for in a working copy: Arke reads those itself
-//!   (`version_marks.rs`).
+//! - Marks for Git and Subversion are not asked for in a working copy, nor shown on one seen from
+//!   the folder it is in: Arke reads those itself (`version_marks.rs`).
 
 use std::collections::HashMap;
 use std::ops::Range;
@@ -54,6 +54,8 @@ pub(crate) struct ProgramMarks {
     version: Option<u64>,
     /// Answers of an earlier round are asked for again.
     round: u64,
+    /// Changes with the marks ([`Explorer::states_stamp`]).
+    revision: u64,
     /// The programs are asked at the end of this frame.
     due: bool,
     /// When this round began.
@@ -157,12 +159,17 @@ struct Question {
 }
 
 impl ProgramMarks {
-    /// The marks of the row `name`.
-    pub(super) fn of(&self, name: &str) -> Vec<ProgramMark> {
+    /// The programs whose marks are shown on an item; `ours`: Arke has one of version control.
+    fn shown(&self, ours: bool) -> impl Iterator<Item = &Program> {
         self.programs
             .iter()
             .flatten()
-            .filter(|program| !program.off)
+            .filter(move |program| !(program.off || ours && program.source.versions))
+    }
+
+    /// The marks of the row `name` ([`Self::shown`]).
+    fn of(&self, name: &str, ours: bool) -> Vec<ProgramMark> {
+        self.shown(ours)
             .filter_map(|program| {
                 Some(ProgramMark {
                     program: program.source.name.clone(),
@@ -170,6 +177,21 @@ impl ProgramMarks {
                 })
             })
             .collect()
+    }
+
+    /// How many marks the row `name` has ([`Self::shown`]).
+    pub(super) fn count(&self, name: &str, ours: bool) -> usize {
+        self.shown(ours)
+            .filter(|program| {
+                let mark = program.marks.get(name);
+                mark.is_some_and(|(_, picture)| picture.is_some())
+            })
+            .count()
+    }
+
+    /// Counts the changes of the marks.
+    pub(super) const fn revision(&self) -> u64 {
+        self.revision
     }
 
     /// Whether any program is asked: else nothing is looked up for each item drawn.
@@ -188,7 +210,7 @@ impl Explorer {
         }
         names
             .iter()
-            .map(|name| self.program_marks.of(name))
+            .map(|name| self.program_marks.of(name, self.version_marks.marks(name)))
             .collect()
     }
 
@@ -218,6 +240,7 @@ impl Explorer {
             marks.dir = Some(path.clone());
             marks.version = Some(version);
             marks.round += 1;
+            marks.revision += 1;
             marks.wait = None;
             marks.following = None;
             for program in marks.programs.iter_mut().flatten() {
@@ -291,7 +314,7 @@ impl Explorer {
 
     /// The items on screen are asked about again, once the last round is a moment ago: as long as
     /// the slowest program took for it, at least.
-    pub(super) fn ask_marks_again(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn ask_marks_again(&mut self, cx: &mut Context<Self>) {
         let marks = &mut self.program_marks;
         if !marks.any() || marks.wait.is_some() {
             return;
@@ -353,6 +376,9 @@ impl Explorer {
                 continue;
             }
             for entry in shown {
+                if program.source.versions && self.version_marks.marks(&entry.name) {
+                    continue;
+                }
                 let known = program.marks.get(&entry.name);
                 let asked = program.out_round == round && program.out.contains(&entry.name);
                 if known.is_none_or(|(known, _)| *known != round)
@@ -464,6 +490,7 @@ impl Explorer {
             }
         };
         if changed {
+            self.program_marks.revision += 1;
             cx.notify();
         }
         self.ask_mark_programs(cx);
