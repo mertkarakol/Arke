@@ -164,7 +164,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::DuplicateTab(_) => Icon::TabNew,
         A::NewTab | A::SaveWorkspace | A::NewGroup(_) => Icon::Plus,
         A::WorkspaceWindow(_) => Icon::External,
-        A::UpdateWorkspace(_) => Icon::Refresh,
+        A::UpdateWorkspace(_) | A::RefreshHome => Icon::Refresh,
         A::OpenCommandPalette => Icon::Bolt,
         A::TabsToSide => Icon::TabsSide,
         A::ReopenClosedTab | A::RestoreAllRecycled => Icon::Restore,
@@ -177,6 +177,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::SetSidebarPeek(_) => Icon::Sidebar,
         A::ToggleFollow(true)
         | A::FavoritesAsList(true)
+        | A::ToggleHomePart(_, true)
         | A::WorkspaceAuto { on: true, .. }
         | A::WorkspaceFirst { on: true, .. } => Icon::Check,
         A::Layout(action) => return action.glyph(),
@@ -203,6 +204,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         | A::RevealFile(_)
         | A::ToggleFollow(false)
         | A::FavoritesAsList(false)
+        | A::ToggleHomePart(_, false)
         | A::CloseOtherTabs(_)
         | A::CloseAllTabs
         | A::CloseTabsAfter(_)
@@ -293,6 +295,7 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         A::WindowRestore => "win_restore",
         A::WindowClose => "win_close",
         A::OpenSettings => "settings",
+        A::RefreshHome => "refresh",
         A::OpenInNewWindow(_) | A::WorkspaceWindow(_) => "new_window",
         A::OpenInSplit(_) => "open_split",
         A::MoreOptions(_) => "more",
@@ -334,6 +337,7 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         | A::OpenCommandPalette
         | A::TabsToSide
         | A::HideHomePart(_)
+        | A::ToggleHomePart(..)
         | A::HomeSettings
         | A::Layout(_) => return None,
     })
@@ -374,6 +378,7 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         | A::OpenFile(_)
         | A::OpenAsFolder(_)
         | A::RevealFile(_)
+        | A::RefreshHome
         | A::ShelfOpen(_)
         | A::ShelfOpenTab
         | A::ShelfReveal(_) => 0,
@@ -388,7 +393,8 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         | A::ChooseIcon(_)
         | A::ResetIcon(_)
         | A::HidePlace(_)
-        | A::HideHomePart(_) => 1,
+        | A::HideHomePart(_)
+        | A::ToggleHomePart(..) => 1,
         // Below the groups a favorite can go to.
         A::NewGroup(_) => 33,
         // A group's own menu.
@@ -460,6 +466,7 @@ pub(super) const fn menu_checked(action: &SidebarAction) -> bool {
         action,
         SidebarAction::ToggleFollow(true)
             | SidebarAction::FavoritesAsList(true)
+            | SidebarAction::ToggleHomePart(_, true)
             | SidebarAction::WorkspaceAuto { on: true, .. }
             | SidebarAction::WorkspaceFirst { on: true, .. }
             | SidebarAction::OpenWorkspace { now: true, .. }
@@ -1443,6 +1450,7 @@ impl Workspace {
             A::CloseSide(ix) if *ix == self.active => key("close_tab"),
             A::ReopenClosedTab => key("reopen_closed_tab"),
             A::OpenSettings => key("open_settings"),
+            A::RefreshHome => key("refresh"),
             A::OpenCommandPalette => key("command_palette"),
             A::NewTab => key(crate::workspace::palette_overlay::new_tab_button_hint(cx).1),
             A::WindowClose => Some("Alt+F4".into()),
