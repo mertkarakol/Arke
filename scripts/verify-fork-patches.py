@@ -7,6 +7,7 @@ Checks:
 3. `tr` ignored in .typos.toml locale regex
 4. Turkish (`tr`) coverage across all 10 locale YAML files (flags any new
    upstream keys that still need translation, and verifies placeholder parity)
+5. Recommends keeping `*.pfx` in .gitignore (warning only, does not fail)
 """
 
 import json
@@ -129,10 +130,25 @@ def main() -> int:
         if missing:
             missing_by_file[rel] = missing
 
+    # 5. Recommend keeping *.pfx in .gitignore (warning only)
+    gitignore_path = ROOT / ".gitignore"
+    has_pfx_ignore = False
+    if gitignore_path.exists():
+        for line in gitignore_path.read_text(encoding="utf-8").splitlines():
+            if line.strip() == "*.pfx":
+                has_pfx_ignore = True
+                break
+    if not has_pfx_ignore:
+        warnings.append(
+            "RECOMMENDATION: `*.pfx` is missing from .gitignore. Consider adding `*.pfx` "
+            "to prevent accidentally committing code-signing private keys."
+        )
+
     print(f"Fork Patch Verification Summary")
     print(f"  update_auto: false   -> {'OK' if not any('update_auto' in e for e in errors) else 'FAIL'}")
     print(f"  lang entry (tr)      -> {'OK' if not any('crates/lang' in e for e in errors) else 'FAIL'}")
     print(f"  .typos.toml (tr)     -> {'OK' if not any('.typos.toml' in e for e in errors) else 'FAIL'}")
+    print(f"  .gitignore (*.pfx)   -> {'OK' if has_pfx_ignore else 'WARN'}")
     print(f"  Turkish translations -> {total_tr}/{total_keys} keys ({mismatch_count} placeholder mismatches)")
 
     if missing_by_file:
