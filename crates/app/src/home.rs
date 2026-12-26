@@ -427,6 +427,12 @@ pub(crate) enum HomeEvent {
         position: gpui::Point<gpui::Pixels>,
         by_key: bool,
     },
+    /// Right click on the empty background of Home ("This PC"): refresh, show/hide sections,
+    /// map network drive, and settings.
+    SpaceMenu {
+        position: gpui::Point<gpui::Pixels>,
+        by_key: bool,
+    },
     /// F2 on a favorite: its rename box, as Rename in its menu opens (#795).
     RenameFavorite(PathBuf),
     /// A favorite card dragged over another: the favorite goes to slot `to` of the favorites, as
@@ -1026,6 +1032,7 @@ impl HomePage {
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |_, e: &MouseDownEvent, _, cx| {
+                    cx.stop_propagation();
                     cx.emit(HomeEvent::PartMenu {
                         part,
                         position: e.position,
@@ -1266,6 +1273,7 @@ impl HomePage {
                 .on_mouse_down(
                     MouseButton::Right,
                     cx.listener(move |_, e: &MouseDownEvent, _, cx| {
+                        cx.stop_propagation();
                         cx.emit(HomeEvent::Menu {
                             of: MenuOf::File,
                             path: menu_path.clone(),
@@ -1450,6 +1458,7 @@ impl HomePage {
         .on_mouse_down(
             MouseButton::Right,
             cx.listener(move |_, e: &MouseDownEvent, _, cx| {
+                cx.stop_propagation();
                 cx.emit(HomeEvent::Menu {
                     of: MenuOf::Favorite,
                     path: menu_path.clone(),
@@ -1621,6 +1630,7 @@ impl HomePage {
                 el.on_mouse_down(
                     MouseButton::Right,
                     cx.listener(move |_, e: &MouseDownEvent, _, cx| {
+                        cx.stop_propagation();
                         cx.emit(HomeEvent::Menu {
                             of: MenuOf::Place,
                             path: path.clone(),
@@ -2284,6 +2294,16 @@ impl Render for HomePage {
                 this.move_card(action.into(), cx);
             }))
             .a11y_announce(|| self.said.clone())
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(|_, e: &MouseDownEvent, _, cx| {
+                    cx.stop_propagation();
+                    cx.emit(HomeEvent::SpaceMenu {
+                        position: e.position,
+                        by_key: false,
+                    });
+                }),
+            )
             .size_full()
             .overflow_y_scroll()
             .track_scroll(&self.scroll)

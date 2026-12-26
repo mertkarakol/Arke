@@ -281,6 +281,10 @@ pub(super) enum SidebarAction {
     Layout(super::arrange::LayoutAction),
     /// Takes a part off Home, as its switch in Settings does.
     HideHomePart(crate::settings::HomePart),
+    /// Shows or hides a part on Home from its empty-area menu (`true`: currently shown).
+    ToggleHomePart(crate::settings::HomePart, bool),
+    /// Refreshes drives, network locations and recent files on Home.
+    RefreshHome,
     /// Settings, at what Home shows: where a hidden part comes back.
     HomeSettings,
 }
@@ -300,6 +304,38 @@ pub(super) fn home_part_menu(part: crate::settings::HomePart) -> Vec<SidebarRow>
             t!("layout.hide_item", name = name),
             SidebarAction::HideHomePart(part),
         ),
+        row(t!("cmd.open_settings"), SidebarAction::HomeSettings),
+    ]
+}
+
+/// The menu of the Home page's empty background (mirrors Windows' "This PC" context menu using
+/// Arke's own menu rows, icons, separators and section toggles).
+pub(super) fn home_space_menu(cx: &App) -> Vec<SidebarRow> {
+    use crate::settings::HomePart;
+    use rust_i18n::t;
+    let shown = |part: HomePart| {
+        crate::settings::SettingsStore::try_global(cx)
+            .is_none_or(|s| s.read(cx).settings.home_shows(part))
+    };
+    vec![
+        row(t!("menu.refresh"), SidebarAction::RefreshHome),
+        row(
+            t!("sidebar.favorites"),
+            SidebarAction::ToggleHomePart(HomePart::Favorites, shown(HomePart::Favorites)),
+        ),
+        row(
+            t!("home.drives"),
+            SidebarAction::ToggleHomePart(HomePart::Drives, shown(HomePart::Drives)),
+        ),
+        row(
+            t!("home.network"),
+            SidebarAction::ToggleHomePart(HomePart::Network, shown(HomePart::Network)),
+        ),
+        row(
+            t!("home.recent"),
+            SidebarAction::ToggleHomePart(HomePart::Recent, shown(HomePart::Recent)),
+        ),
+        row(t!("sidebar.map_drive"), SidebarAction::MapDrive),
         row(t!("cmd.open_settings"), SidebarAction::HomeSettings),
     ]
 }

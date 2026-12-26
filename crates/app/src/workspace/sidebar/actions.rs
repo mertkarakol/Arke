@@ -187,6 +187,12 @@ impl Workspace {
                     s.update(move |st| st.set_home_shows(part, false), cx);
                 });
             }
+            SidebarAction::ToggleHomePart(part, shown) => {
+                crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
+                    s.update(move |st| st.set_home_shows(part, !shown), cx);
+                });
+            }
+            SidebarAction::RefreshHome => self.refresh_home(cx),
             SidebarAction::HomeSettings => self.open_settings_for_home(window, cx),
             SidebarAction::ToggleFollow(on) => self.set_follow(!on, cx),
             SidebarAction::OpenFile(path) => self.open_with_shell(path, cx),

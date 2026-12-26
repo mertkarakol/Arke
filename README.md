@@ -1,3 +1,10 @@
+> [!NOTE]
+> **Unofficial Personal Fork (`mertkarakol/Arke`)** — Based on [Koimsurai/Arke](https://github.com/Koimsurai/Arke) (`AGPL-3.0-only`). See **[FORK.md](FORK.md)** for added features (Turkish `tr` localization, `update_auto: false`, UI/window fixes) and download the latest build from **[`latest-fork`](https://github.com/mertkarakol/Arke/releases/tag/latest-fork)**.
+>
+> **Resmi Olmayan Kişisel Fork (`mertkarakol/Arke`)** — [Koimsurai/Arke](https://github.com/Koimsurai/Arke) (`AGPL-3.0-only`) tabanlıdır. Ek özellikler (Türkçe `tr` dil desteği, `update_auto: false`, UI/pencere düzeltmeleri) için **[FORK.md](FORK.md#türkçe)** dosyasına, son derleme için **[`latest-fork`](https://github.com/mertkarakol/Arke/releases/tag/latest-fork)** sürümüne bakın.
+
+---
+
 <p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke logo"></p>
 
 <h1 align="center">Arke</h1>

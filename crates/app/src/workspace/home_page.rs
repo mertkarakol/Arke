@@ -457,6 +457,11 @@ impl Workspace {
                 self.open_folder_menu(*position, items, *by_key, window, cx);
                 return;
             }
+            HomeEvent::SpaceMenu { position, by_key } => {
+                let items = super::sidebar::home_space_menu(cx);
+                self.open_folder_menu(*position, items, *by_key, window, cx);
+                return;
+            }
             HomeEvent::RenameFavorite(path) => {
                 let action = super::sidebar::SidebarAction::RenameFavorite(path.clone());
                 self.run_sidebar_action(action, window, cx);
@@ -536,6 +541,7 @@ impl Workspace {
             HomeEvent::OpenInNewTab { .. }
             | HomeEvent::Menu { .. }
             | HomeEvent::PartMenu { .. }
+            | HomeEvent::SpaceMenu { .. }
             | HomeEvent::RenameFavorite(_)
             | HomeEvent::MoveFavorite { .. }
             | HomeEvent::OpenSettings
@@ -588,6 +594,7 @@ impl Workspace {
             | HomeEvent::OpenInNewTab { .. }
             | HomeEvent::Menu { .. }
             | HomeEvent::PartMenu { .. }
+            | HomeEvent::SpaceMenu { .. }
             | HomeEvent::RenameFavorite(_)
             | HomeEvent::MoveFavorite { .. }
             | HomeEvent::OpenSettings
@@ -731,6 +738,15 @@ impl Workspace {
     pub(super) fn home_refresh(&self, cx: &mut App) {
         for page in &self.pages.homes {
             page.view.update(cx, HomePage::reload_if_changed);
+        }
+    }
+
+    /// Manual refresh from Home's context menu: reloads drives/network locations everywhere and
+    /// re-reads recent files on the active Home page.
+    pub(super) fn refresh_home(&self, cx: &mut Context<Self>) {
+        super::sidebar::reload_places_everywhere(cx);
+        if let Some(page) = self.home_here() {
+            page.view.update(cx, HomePage::reload);
         }
     }
 

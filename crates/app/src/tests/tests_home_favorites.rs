@@ -436,6 +436,53 @@ fn a_heading_s_menu_hides_its_part(cx: &mut TestAppContext) {
     assert_eq!(shown_page(cx), Some(t!("settings.title").into_owned()));
 }
 
+/// Right-clicking Home's empty background opens a menu mirroring Windows' "This PC" menu:
+/// Refresh, section toggles (checked while shown), Map network drive, and Settings.
+#[gpui::test]
+fn home_background_menu_toggles_parts_and_opens_settings(cx: &mut TestAppContext) {
+    use crate::settings::HomePart;
+    let fs = FakeFs::new();
+    fs.insert_dir(r"C:\w", Vec::new());
+    let shell = Arc::new(FakeShell::default());
+    let (ws, cx) = setup_workspace_with(cx, fs, shell, r"C:\w");
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load", loaded(r"C:\w"));
+    open_home(cx, false);
+    refresh(cx);
+
+    let right_click_bg = |cx: &mut VisualTestContext| {
+        let size = cx.update(|window, _| window.viewport_size());
+        let at = gpui::point(size.width - gpui::px(24.), size.height - gpui::px(24.));
+        let none = gpui::Modifiers::none();
+        cx.simulate_mouse_down(at, gpui::MouseButton::Right, none);
+        cx.simulate_mouse_up(at, gpui::MouseButton::Right, none);
+        cx.run_until_parked();
+    };
+    let shows = |cx: &mut VisualTestContext, part| {
+        cx.update(|_, cx| SettingsStore::global(cx).read(cx).settings.home_shows(part))
+    };
+
+    right_click_bg(cx);
+    side_menus::pick(cx, &t!("menu.refresh"));
+    refresh(cx);
+
+    right_click_bg(cx);
+    side_menus::pick(cx, &t!("home.recent"));
+    refresh(cx);
+    assert!(!shows(cx, HomePart::Recent));
+    assert!(shows(cx, HomePart::Drives));
+
+    right_click_bg(cx);
+    side_menus::pick(cx, &t!("home.recent"));
+    refresh(cx);
+    assert!(shows(cx, HomePart::Recent));
+
+    right_click_bg(cx);
+    side_menus::pick(cx, &t!("cmd.open_settings"));
+    refresh(cx);
+    assert_eq!(shown_page(cx), Some(t!("settings.title").into_owned()));
+}
+
 /// Home turned off, by its own switch or with its last part (they are the same to everything
 /// here): the page that is open closes onto its folder, Back doesn't lead to it, and what would
 /// open it opens the user folder.
